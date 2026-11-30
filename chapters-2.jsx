@@ -787,7 +787,13 @@ const Alumni = () => {
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 11, fontWeight: 700, marginTop: 12, opacity: 0.6 }}>※ 職稱為回校分享或獲獎當時的職務；獎項依公開新聞與學校公告。</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
+          <a href="#/stats/employment" style={{ textDecoration: "none", color: "var(--ink)", background: "var(--accent-yellow)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "6px 12px", fontWeight: 900, fontSize: 14 }}>看畢業生就業數據 →</a>
+          <a href="#/stats/awards" style={{ textDecoration: "none", color: "var(--ink)", background: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "6px 12px", fontWeight: 900, fontSize: 14 }}>看歷屆得獎紀錄 →</a>
+        </div>
+        <div style={{ fontSize: 11, fontWeight: 700, marginTop: 12, opacity: 0.6, lineHeight: 1.6 }}>
+          ※ 職稱為回校分享或獲獎當時的職務；獎項依公開新聞與學校公告。學長姐想更新資料或撤下，請聯絡系辦（07-6158000 分機 6102）。
+        </div>
       </Panel>
     </div>
   );
