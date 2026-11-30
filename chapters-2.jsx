@@ -744,6 +744,41 @@ const Testimonials = () => {
   );
 };
 
+// 畢業校友專區：資料 data/zh-only/alumni.json（放子資料夾：只上中文版，不進英文翻譯完整性檢查；英日文頁本元件回傳 null），來源為 114 學年度學生學習成效評估報告 5.4.6.2「系友演講」表（110–115 年回校分享名單）
+// 2026-11-30 使用者指示：只公開姓名、屆別、職稱（自營工作室與海外就業另經同意寫出單位）；只上中文版，英日文頁不顯示
+// 2026-11-30 使用者於對話核准「保留只做中文」：名單放 data/zh-only/ 子資料夾，不列入 tests/shared-language 的英文翻譯完整性檢查
+// 每筆格式：{ "name": "王小明", "grad": "114 級", "role": "遊戲企劃", "honor": "（可省略）獎項" }；grad、role 可省略；空陣列時整區不出現
+// honor 來源：曾鈺閔＝2026-09-09 多家新聞報導第三屆大武山職場新人賞；徐茂榮＝樹德官網 2021-03-08 公告 110 年大專優秀青年全國代表；許伯聰＝經濟日報 2025-09-16 第二屆得獎名單第 74 筆，使用者確認與 2022 年動遊系第十三屆畢籌（ARTOGO STUAGD111 畢展）為同一人，故記 111 級；張淑如＝使用者告知為校友，工作室資料來自 Instagram @uchunstudio（2026-11-30 使用者指示加入）
+// story（非獎項亮點，黑底標籤）來源：林宏嘉、馮承敏、曾楷棠＝GASH 2018-04-03 Ryotaro Studio 團隊採訪（原文寫四位樹德科大學生畢業後組成工作室；三人姓名由畢製名冊比對）；大野麗華＝2017-04-06 校方新聞稿（蕃新聞轉載），首屆赴日實習後進入 Hautecouture（2026-11-30 使用者指示加入）
+const Alumni = () => {
+  const list = useDataset ? useDataset("zh-only/alumni") : null;
+  if (typeof siteLanguage !== "undefined" && siteLanguage !== "zh") return null;
+  if (!list || !list.length) return null;
+  return (
+    <div className="comic-tier tier-1 tier-mid" id="alumni">
+      <Panel style={{ padding: 22 }}>
+        <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>ALUMNI · 畢業學長姐</div>
+        <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>學長姐現在在做什麼？</div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6, opacity: 0.8, lineHeight: 1.6 }}>
+          有人在職場和校園拿下肯定，也有人回系上跟學弟妹分享業界經驗。名單陸續增加中。
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12, marginTop: 14 }}>
+          {list.map((a, i) => (
+            <div key={i} style={{ padding: "10px 14px", background: i % 3 === 1 ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)" }}>
+              {a.honor && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 900, background: "var(--accent-red, #e63946)", color: "#fff", border: "2px solid var(--ink)", padding: "2px 8px", marginBottom: 6, lineHeight: 1.4 }}>🏆 {a.honor}</div>}
+              {a.story && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 900, background: "var(--ink)", color: "var(--accent-yellow)", border: "2px solid var(--ink)", padding: "2px 8px", marginBottom: 6, lineHeight: 1.4 }}>★ {a.story}</div>}
+              <div style={{ fontSize: 17, fontWeight: 900 }}>{a.name}</div>
+              {a.grad && <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.7, marginTop: 2 }}>{a.grad}畢業</div>}
+              {a.role && <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>{a.role}</div>}
+            </div>
+          ))}
+        </div>
+        <div style={{ fontSize: 11, fontWeight: 700, marginTop: 12, opacity: 0.6 }}>※ 職稱為回校分享或獲獎當時的職務；獎項依公開新聞與學校公告。</div>
+      </Panel>
+    </div>
+  );
+};
+
 const JoinChapter = () => (
   <section className="chapter" id="join" data-screen-label="07 Join">
     <div className="container">
@@ -857,6 +892,8 @@ const JoinChapter = () => (
         <QuizEntry />
 
         <Testimonials />
+
+        <Alumni />
 
         {/* TIER 2.5 — 官方連結集中區（樹德 + 招聯會 + 技專校院招聯會） */}
         <div className="comic-tier tier-1 tier-mid">
