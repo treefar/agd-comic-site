@@ -328,7 +328,7 @@
         `<p class="agdc-album-cover"><a href="${esc(cover.full)}" target="_blank" rel="noopener"><img src="${esc(cover.thumb)}" alt="${esc(coverAlt)}" loading="lazy" /></a></p>`,
         `<div class="agdc-album-info">`,
         `<p class="agdc-album-title">${esc(ev.title)}</p>`,
-        `<p class="agdc-album-meta">${esc(ev.date)} · 主辦 ${esc(ev.organizer)} · ${ev.photos.length} 張照片</p>`,
+        `<p class="agdc-album-meta">${esc(ev.date)}${ev.organizer ? ' · 主辦 ' + esc(ev.organizer) : ''} · ${ev.photos.length} 張照片</p>`,
         p(ev.summary),
         `<details class="agdc-album-more"><summary>看全部照片（${ev.photos.length} 張）</summary>`,
         `<ul class="agdc-album-grid">\n${grid}\n</ul>`,

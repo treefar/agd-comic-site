@@ -2577,7 +2577,8 @@ const CampusDetail = ({ slug }) => {
                   </div>
                   <div style={{ fontWeight: 900, fontSize: 16, lineHeight: 1.4 }}>{ev.title}</div>
                   <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.75 }}>
-                    <span style={{ fontFamily: "'Bangers',sans-serif", letterSpacing: "0.06em", fontSize: 13 }}>{ev.date}</span><span> · </span><span>主辦</span><span> </span><span>{ev.organizer}</span>
+                    <span style={{ fontFamily: "'Bangers',sans-serif", letterSpacing: "0.06em", fontSize: 13 }}>{ev.date}</span>
+                    {ev.organizer && <><span> · </span><span>主辦</span><span> </span><span>{ev.organizer}</span></>}
                   </div>
                   <div style={{ fontSize: 13, lineHeight: 1.6 }}>{ev.summary}</div>
                   <button type="button" onClick={(e) => openAlbum(ev, 0, e.currentTarget)} style={{ marginTop: "auto", alignSelf: "flex-end", background: "none", border: 0, padding: 0, cursor: "pointer", fontWeight: 900, fontSize: 13, color: "var(--ink)", textDecoration: "underline" }}>看全部照片 →</button>

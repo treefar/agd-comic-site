@@ -60,7 +60,8 @@ test('每個活動欄位齊全、slug 唯一且與日期一致', () => {
   assert.ok(campus.events.length > 0);
   const slugs = new Set();
   for (const ev of campus.events) {
-    for (const k of ['slug', 'category', 'title', 'date', 'organizer', 'summary', 'cover']) assert.ok(typeof ev[k] === 'string' && ev[k].trim(), ev.slug + ' 缺 ' + k);
+    for (const k of ['slug', 'category', 'title', 'date', 'summary', 'cover']) assert.ok(typeof ev[k] === 'string' && ev[k].trim(), ev.slug + ' 缺 ' + k);
+    if (ev.organizer !== undefined) assert.ok(typeof ev.organizer === 'string' && ev.organizer.trim(), ev.slug + ' 主辦單位格式不符');
     assert.match(ev.date, /^\d{4}-\d{2}-\d{2}$/, ev.slug);
     assert.ok(ev.slug.startsWith(ev.date + '-'), ev.slug + ' 開頭應為日期');
     assert.match(ev.slug, /^[a-z0-9-]+$/, ev.slug + ' 只能用小寫英數與連字號（會放進網址）');
