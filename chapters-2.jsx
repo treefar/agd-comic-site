@@ -754,6 +754,7 @@ const Testimonials = () => {
 //   劉莧竹＝金點設計獎作品頁 2022-06-21、中央社 2022-07-12（放視銅獎）、青春設計節 2022 名單；蔡承育＝青春設計節 2022 名單、中央社轉載 2019-03-29（臺中市創意節電競賽）
 //   王怡臻＝中央社轉載 2021-05-13；林宏嘉、馮承敏、曾楷棠＝樹德新聞轉載 2016-06-04、KT 科藝獎成果報告 2017；黃凱佑＝放視大賞官方複選名單 2025-04-24
 //   張鈺敏＝本站 data/stats.json 系榮譽年表 2024；游東祥＝樹德校園新聞存檔 2009-11-15；林慈馨＝樹德校園新聞存檔 2018-06-27
+// links（公開粉專／商店頁，2026-11-30 使用者指示加入）：張淑如＝Instagram @uchunstudio；漁太郎三人＝Facebook RyotaroStudio 粉專、Steam app 4704590（2026-11-30 查 Steam 頁開發者列 Ryotaro Studio，正式版 2026 第 4 季，試玩版 2026-09-24）
 //   注意：劉莧竹、蔡承育、王怡臻、張捷婷、林慈馨的得獎或畢展年份與報告屆別不一致，屆別待系上核對
 const Alumni = () => {
   const list = useDataset ? useDataset("zh-only/alumni") : null;
@@ -776,6 +777,13 @@ const Alumni = () => {
               {a.grad && <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.7, marginTop: 2 }}>{a.grad}畢業</div>}
               {a.role && <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>{a.role}</div>}
               {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 8, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}>🏅 {a.awards}</div>}
+              {a.links && a.links.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                  {a.links.map((l, j) => (
+                    <a key={j} href={l.url} target="_blank" rel="noopener" style={{ fontSize: 12, fontWeight: 900, textDecoration: "none", color: "var(--paper)", background: "var(--ink)", border: "2px solid var(--ink)", padding: "1px 8px", lineHeight: 1.5 }}>{l.label} ↗</a>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
