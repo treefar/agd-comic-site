@@ -750,6 +750,11 @@ const Testimonials = () => {
 // 每筆格式：{ "name": "王小明", "grad": "114 級", "role": "遊戲企劃", "honor": "（可省略）獎項" }；grad、role 可省略；空陣列時整區不出現
 // honor 來源：曾鈺閔＝2026-09-09 多家新聞報導第三屆大武山職場新人賞；徐茂榮＝樹德官網 2021-03-08 公告 110 年大專優秀青年全國代表；許伯聰＝經濟日報 2025-09-16 第二屆得獎名單第 74 筆，使用者確認與 2022 年動遊系第十三屆畢籌（ARTOGO STUAGD111 畢展）為同一人，故記 111 級；張淑如＝使用者告知為校友，工作室資料來自 Instagram @uchunstudio（2026-11-30 使用者指示加入）
 // story（非獎項亮點，黑底標籤）來源：林宏嘉、馮承敏、曾楷棠＝GASH 2018-04-03 Ryotaro Studio 團隊採訪（原文寫四位樹德科大學生畢業後組成工作室；三人姓名由畢製名冊比對）；大野麗華＝2017-04-06 校方新聞稿（蕃新聞轉載），首屆赴日實習後進入 Hautecouture（2026-11-30 使用者指示加入）
+// awards（在學／畢業後比賽紀錄，卡片底部小字）2026-11-30 使用者指示加入，來源（Codex 代理查證，報告存 session research/awards-*.md）：
+//   劉莧竹＝金點設計獎作品頁 2022-06-21、中央社 2022-07-12（放視銅獎）、青春設計節 2022 名單；蔡承育＝青春設計節 2022 名單、中央社轉載 2019-03-29（臺中市創意節電競賽）
+//   王怡臻＝中央社轉載 2021-05-13；林宏嘉、馮承敏、曾楷棠＝樹德新聞轉載 2016-06-04、KT 科藝獎成果報告 2017；黃凱佑＝放視大賞官方複選名單 2025-04-24
+//   張鈺敏＝本站 data/stats.json 系榮譽年表 2024；游東祥＝樹德校園新聞存檔 2009-11-15；林慈馨＝樹德校園新聞存檔 2018-06-27
+//   注意：劉莧竹、蔡承育、王怡臻、張捷婷、林慈馨的得獎或畢展年份與報告屆別不一致，屆別待系上核對
 const Alumni = () => {
   const list = useDataset ? useDataset("zh-only/alumni") : null;
   if (typeof siteLanguage !== "undefined" && siteLanguage !== "zh") return null;
@@ -770,6 +775,7 @@ const Alumni = () => {
               <div style={{ fontSize: 17, fontWeight: 900 }}>{a.name}</div>
               {a.grad && <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.7, marginTop: 2 }}>{a.grad}畢業</div>}
               {a.role && <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>{a.role}</div>}
+              {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 8, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}>🏅 {a.awards}</div>}
             </div>
           ))}
         </div>
