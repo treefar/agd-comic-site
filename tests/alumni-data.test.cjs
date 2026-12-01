@@ -31,6 +31,13 @@ test("屆別格式為「數字 級」，推估旗標只能是 true", () => {
   }
 });
 
+test("依屆別由新到舊排列，沒有屆別的放最後（2026-12-01 使用者指示）", () => {
+  const years = list.map(a => (a.grad ? parseInt(a.grad, 10) : -1));
+  for (let i = 1; i < years.length; i++) {
+    assert.ok(years[i] <= years[i - 1], `${list[i].name}（${list[i].grad || "無屆別"}）排在 ${list[i - 1].name}（${list[i - 1].grad || "無屆別"}）後面，順序錯了`);
+  }
+});
+
 test("連結都有標籤且是 https", () => {
   for (const a of list) for (const l of a.links || []) {
     assert.ok(l.label, `${a.name} 有連結沒標籤`);
