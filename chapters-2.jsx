@@ -757,7 +757,7 @@ const Testimonials = () => {
 // links（公開粉專／商店頁，2026-11-30 使用者指示加入）：張淑如＝Instagram @uchunstudio；漁太郎三人＝Facebook RyotaroStudio 粉專、Steam app 4704590（2026-11-30 查 Steam 頁開發者列 Ryotaro Studio，正式版 2026 第 4 季，試玩版 2026-09-24）
 //   注意：劉莧竹、蔡承育、王怡臻、張捷婷、林慈馨的得獎或畢展年份與報告屆別不一致，屆別待系上核對
 // 2026-12-01 使用者告知：毛嘉秀、徐茂榮 110 級，許伯聰、曾鈺閔 111 級；涂承恩、博浩原、江仲宸由使用者提供現職。
-// 「X 級」＝民國 X 年畢業（許伯聰 111 級對 2022 畢展可證）。gradEstimated＝依公開年份推估，卡片顯示「約…（推估）」：漁太郎三人依 2016 畢製得獎推 105 級
+// 「X 級」＝民國 X 年畢業（許伯聰 111 級對 2022 畢展可證）。gradEstimated＝依公開年份推估，卡片顯示「約…（推估）」：漁太郎三人依 2016 畢製得獎推 105 級；2026-12-01 使用者指示照畢業年改：劉莧竹 107→111（2022 金點新秀）、林慈馨 104→108（2018 技專動畫競賽）、張捷婷 106→110（2021 畢展），報告數字疑為入學年
 const Alumni = () => {
   const list = useDataset ? useDataset("zh-only/alumni") : null;
   if (typeof siteLanguage !== "undefined" && siteLanguage !== "zh") return null;
