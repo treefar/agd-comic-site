@@ -756,6 +756,8 @@ const Testimonials = () => {
 //   張鈺敏＝本站 data/stats.json 系榮譽年表 2024；游東祥＝樹德校園新聞存檔 2009-11-15；林慈馨＝樹德校園新聞存檔 2018-06-27
 // links（公開粉專／商店頁，2026-11-30 使用者指示加入）：張淑如＝Instagram @uchunstudio；漁太郎三人＝Facebook RyotaroStudio 粉專、Steam app 4704590（2026-11-30 查 Steam 頁開發者列 Ryotaro Studio，正式版 2026 第 4 季，試玩版 2026-09-24）
 //   注意：劉莧竹、蔡承育、王怡臻、張捷婷、林慈馨的得獎或畢展年份與報告屆別不一致，屆別待系上核對
+// 2026-12-01 使用者告知：毛嘉秀、徐茂榮 110 級，許伯聰、曾鈺閔 111 級；涂承恩、博浩原、江仲宸由使用者提供現職。
+// 「X 級」＝民國 X 年畢業（許伯聰 111 級對 2022 畢展可證）。gradEstimated＝依公開年份推估，卡片顯示「約…（推估）」：漁太郎三人依 2016 畢製得獎推 105 級
 const Alumni = () => {
   const list = useDataset ? useDataset("zh-only/alumni") : null;
   if (typeof siteLanguage !== "undefined" && siteLanguage !== "zh") return null;
@@ -774,7 +776,7 @@ const Alumni = () => {
               {a.honor && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 900, background: "var(--accent-red, #e63946)", color: "#fff", border: "2px solid var(--ink)", padding: "2px 8px", marginBottom: 6, lineHeight: 1.4 }}>🏆 {a.honor}</div>}
               {a.story && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 900, background: "var(--ink)", color: "var(--accent-yellow)", border: "2px solid var(--ink)", padding: "2px 8px", marginBottom: 6, lineHeight: 1.4 }}>★ {a.story}</div>}
               <div style={{ fontSize: 17, fontWeight: 900 }}>{a.name}</div>
-              {a.grad && <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.7, marginTop: 2 }}>{a.grad}畢業</div>}
+              {a.grad && <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.7, marginTop: 2 }}>{a.gradEstimated ? `約 ${a.grad}畢業（推估）` : `${a.grad}畢業`}</div>}
               {a.role && <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>{a.role}</div>}
               {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 8, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}>🏅 {a.awards}</div>}
               {a.links && a.links.length > 0 && (
