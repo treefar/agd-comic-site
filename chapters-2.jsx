@@ -758,10 +758,20 @@ const Testimonials = () => {
 //   注意：劉莧竹、蔡承育、王怡臻、張捷婷、林慈馨的得獎或畢展年份與報告屆別不一致，屆別待系上核對
 // 2026-12-01 使用者告知：毛嘉秀、徐茂榮 110 級，許伯聰、曾鈺閔 111 級；涂承恩、博浩原、江仲宸由使用者提供現職。
 // 「X 級」＝民國 X 年畢業（許伯聰 111 級對 2022 畢展可證）。gradEstimated＝依公開年份推估，卡片顯示「約…（推估）」：漁太郎三人依 2016 畢製得獎推 105 級；2026-12-01 使用者指示照畢業年改：劉莧竹 107→111（2022 金點新秀）、林慈馨 104→108（2018 技專動畫競賽）、張捷婷 106→110（2021 畢展），報告數字疑為入學年
+// 2026-12-01 使用者指示：《大武壠族：夜祭與曙光》寫上蔡承育、劉莧竹卡片並找出全部成員。來源：中央社訊息平台 2022-06 樹德原稿（周塋、林鈺芩、蔡承育、劉莧竹，指導張純雅、陳寀瑜）；
+//   Google 台灣官方部落格 2022-11-30（草見工作室《夜祭與曙光》為年度最佳 MIT「入圍」作品，非得獎）。周塋、林鈺芩依 2022 畢製推估 111 級。
+// tags＝職涯分類（遊戲、動畫與漫畫、設計、創業、海外、教育、跨域），依卡片現職判斷，給上方篩選按鈕用；2026-12-01 使用者同意依建議強化（只做中文）
 const Alumni = () => {
   const list = useDataset ? useDataset("zh-only/alumni") : null;
+  const [cat, setCat] = React.useState("全部");
   if (typeof siteLanguage !== "undefined" && siteLanguage !== "zh") return null;
   if (!list || !list.length) return null;
+  // 職涯分類篩選：分類來自每筆的 tags，依固定順序顯示，只出現有人的分類
+  const CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "跨域"];
+  const counts = {};
+  list.forEach(a => (a.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+  const cats = ["全部", ...CATS.filter(c => counts[c])];
+  const shown = cat === "全部" ? list : list.filter(a => (a.tags || []).includes(cat));
   return (
     <div className="comic-tier tier-1 tier-mid" id="alumni">
       <Panel style={{ padding: 22 }}>
@@ -770,14 +780,25 @@ const Alumni = () => {
         <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6, opacity: 0.8, lineHeight: 1.6 }}>
           有人在職場和校園拿下肯定，也有人回系上跟學弟妹分享業界經驗。名單陸續增加中。
         </div>
+        {cats.length > 2 && (
+          <div role="group" aria-label="依職涯分類篩選" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+            {cats.map(c => (
+              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
+                style={{ cursor: "pointer", fontSize: 13, fontWeight: 900, padding: "4px 10px", border: "2px solid var(--ink)", boxShadow: cat === c ? "none" : "2px 2px 0 var(--ink)", background: cat === c ? "var(--ink)" : "#fff", color: cat === c ? "var(--accent-yellow)" : "var(--ink)" }}>
+                {c}（{c === "全部" ? list.length : counts[c]}）
+              </button>
+            ))}
+          </div>
+        )}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12, marginTop: 14 }}>
-          {list.map((a, i) => (
+          {shown.map((a, i) => (
             <div key={i} style={{ padding: "10px 14px", background: i % 3 === 1 ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)" }}>
               {a.honor && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 900, background: "var(--accent-red, #e63946)", color: "#fff", border: "2px solid var(--ink)", padding: "2px 8px", marginBottom: 6, lineHeight: 1.4 }}>🏆 {a.honor}</div>}
               {a.story && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 900, background: "var(--ink)", color: "var(--accent-yellow)", border: "2px solid var(--ink)", padding: "2px 8px", marginBottom: 6, lineHeight: 1.4 }}>★ {a.story}</div>}
               <div style={{ fontSize: 17, fontWeight: 900 }}>{a.name}</div>
               {a.grad && <div style={{ fontSize: 12, fontWeight: 800, opacity: 0.7, marginTop: 2 }}>{a.gradEstimated ? `約 ${a.grad}畢業（推估）` : `${a.grad}畢業`}</div>}
               {a.role && <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>{a.role}</div>}
+              {a.team && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 6, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
               {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 8, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}>🏅 {a.awards}</div>}
               {a.links && a.links.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
