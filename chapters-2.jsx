@@ -748,43 +748,68 @@ const Testimonials = () => {
   );
 };
 
-// 學長姐現況（2026-12-05 使用者指示放第七話）：只寫名字不寫姓；屆別有的寫、沒有的留空；
-// 每句中文獨立一格，英日文靠 data/en/ui.json、data/ja/messages.json 整句對照。不放引言（沒有本人說的話不編）。
-const ALUMNI_NOW = [
-  { name: "宇倫學長", grad: "", field: "出版", color: "#fff",
-    role: "速寫集《目下人生》作者", note: "2026 年 9 月於 Pubu、Amazon Kindle 上架" },
-  { name: "珮慈學姐", grad: "", field: "獨立遊戲", color: "var(--accent-yellow)",
-    role: "杯狗遊戲團隊成員", note: "《紅眼露比》2026 年 7 月上架 Steam，獲「極度好評」" },
-  { name: "捷婷學姐", grad: "110 級", field: "遊戲特效", color: "#fff",
-    role: "博敦電子 特效合成專員", note: "雲科大設計學研究所碩士 · 鴻海獎學鯨得主" },
-  { name: "宥彰學長", grad: "112 級", field: "遊戲產業", color: "var(--accent-yellow)",
-    role: "任職尊博科技", note: "在學獲青春設計節遊戲設計組優選" },
-];
+// 學長姐現況（第七話）：2026-12-05 合併 11/30 校友專區（26 位，原分支 claude/alumni-20261130）與 12/5 四位學長姐，共 29 位。
+// 資料 data/alumni.json（中文正本，每筆有 slug）；英文 data/en/alumni.json 用 slug 配對、日文 data/ja/messages.json 整句對照，
+// 畫面上每句中文都獨立一格，由 siteText 翻譯。2026-12-05 使用者指示：全部上線、只寫名不寫姓、三語都有。
+// 每筆欄位：name、grad（「111 級」）、gradEstimated（推估才寫 true）、role、note、honor（紅底獎項）、story（黑底亮點）、team、awards、links[{label,url}]、tags（篩選分類）
+// 排序與格式由 tests/alumni-data.test.cjs 檢查；資料來源與屆別推估方式記在交接檔 2026-12-05 條與原分支註解
+const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "跨域"];
 
-const AlumniNow = () => (
-  <div className="comic-tier tier-1 tier-mid" id="alumni">
-    <Panel style={{ padding: 22 }}>
-      <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>AFTER GRADUATION · 學長姐現況</div>
-      <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>畢業之後，學長姐在這裡發光。</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginTop: 14 }}>
-        {ALUMNI_NOW.map((a) => (
-          <div key={a.name} style={{ padding: "14px 16px", background: a.color, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-              <span style={{ background: "var(--ink)", color: "var(--accent-yellow)", fontSize: 11, fontWeight: 900, padding: "2px 8px" }}>{a.field}</span>
-              {a.grad && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.75 }}>{a.grad}</span>}
+const AlumniNow = () => {
+  const list = useDataset ? useDataset("alumni") : null;
+  const [cat, setCat] = React.useState("全部");
+  if (!list || !list.length) return null;
+  const counts = {};
+  list.forEach((a) => (a.tags || []).forEach((tg) => { counts[tg] = (counts[tg] || 0) + 1; }));
+  const cats = ["全部", ...ALUMNI_CATS.filter((c) => counts[c])];
+  const shown = cat === "全部" ? list : list.filter((a) => (a.tags || []).includes(cat));
+  const tagStyle = { display: "inline-block", fontSize: 11, fontWeight: 900, border: "2px solid var(--ink)", padding: "1px 7px", lineHeight: 1.45 };
+  const btnStyle = { textDecoration: "none", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "6px 12px", fontWeight: 900, fontSize: 13 };
+  return (
+    <div className="comic-tier tier-1 tier-mid" id="alumni">
+      <Panel style={{ padding: 22 }}>
+        <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>AFTER GRADUATION · 學長姐現況</div>
+        <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>畢業之後，學長姐在這裡發光。</div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6, opacity: 0.8, lineHeight: 1.6 }}>有人出書、上架 Steam、拿下職場新人賞，也有人回系上跟學弟妹分享業界經驗。名單陸續增加中。</div>
+        <div role="group" aria-label="依職涯分類篩選" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+          {cats.map((c) => (
+            <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
+              style={{ cursor: "pointer", fontSize: 13, fontWeight: 900, padding: "4px 10px", border: "2px solid var(--ink)", boxShadow: cat === c ? "none" : "2px 2px 0 var(--ink)", background: cat === c ? "var(--ink)" : "#fff", color: cat === c ? "var(--accent-yellow)" : "var(--ink)" }}>
+              <span>{c}</span> <span>{c === "全部" ? list.length : counts[c]}</span>
+            </button>
+          ))}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 14 }}>
+          {shown.map((a, i) => (
+            <div key={a.slug} data-alumni={a.slug} style={{ padding: "12px 14px", background: i % 3 === 1 ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
+              {a.honor && <div><span style={{ ...tagStyle, background: "var(--accent-red, #e63946)", color: "#fff" }}>🏆 <span>{a.honor}</span></span></div>}
+              {a.story && <div><span style={{ ...tagStyle, background: "var(--ink)", color: "var(--accent-yellow)" }}>★ <span>{a.story}</span></span></div>}
+              <div className="h-display" style={{ fontSize: 20, lineHeight: 1.2 }}>{a.name}</div>
+              {a.grad && <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.75 }}><span>{a.grad}</span>{a.gradEstimated && <span>（推估）</span>}</div>}
+              {a.role && <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>}
+              {a.note && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.85 }}>{a.note}</div>}
+              {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
+              {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}>🏅 <span>{a.awards}</span></div>}
+              {a.links && a.links.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+                  {a.links.map((l) => (
+                    <a key={l.url} href={l.url} target="_blank" rel="noopener" style={{ fontSize: 12, fontWeight: 900, textDecoration: "none", color: "var(--paper)", background: "var(--ink)", border: "2px solid var(--ink)", padding: "1px 8px", lineHeight: 1.5 }}><span>{l.label}</span> ↗</a>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="h-display" style={{ fontSize: 22, lineHeight: 1.2 }}>{a.name}</div>
-            <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>
-            <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.8 }}>{a.note}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: 14, textAlign: "right" }}>
-        <a href="#/news/2026-12-05-alumni-updates" style={{ display: "inline-block", background: "var(--ink)", color: "var(--accent-yellow)", padding: "8px 14px", textDecoration: "none", fontWeight: 900, fontSize: 13, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--accent-red)" }}>看完整報導 →</a>
-      </div>
-    </Panel>
-  </div>
-);
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
+          <a href="#/news/2026-12-05-alumni-updates" style={{ ...btnStyle, background: "var(--ink)", color: "var(--accent-yellow)", boxShadow: "3px 3px 0 var(--accent-red)" }}>看完整報導 →</a>
+          <a href="#/stats/employment" style={{ ...btnStyle, background: "var(--accent-yellow)" }}>看畢業生就業數據 →</a>
+          <a href="#/stats/awards" style={{ ...btnStyle, background: "#fff" }}>看歷屆得獎紀錄 →</a>
+        </div>
+        <div style={{ fontSize: 11, fontWeight: 700, marginTop: 12, opacity: 0.6, lineHeight: 1.6 }}>※ 職稱為回校分享或獲獎當時的職務；獎項依公開新聞與學校公告。學長姐想更新資料或撤下，請聯絡系辦（07-6158000 分機 6102）。</div>
+      </Panel>
+    </div>
+  );
+};
 
 const JoinChapter = () => (
   <section className="chapter" id="join" data-screen-label="07 Join">

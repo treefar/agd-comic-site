@@ -297,6 +297,12 @@ const NEWS = [
     link: "#/news/2026-12-05-alumni-updates"
   },
   {
+    id: 7963, date: "2026.12.05", tag: "榮譽", color: "blue", num: "00",
+    title: "動遊系校友團隊作品《天狗：偃月之日》登上 Steam",
+    excerpt: "從畢業製作出發的漁太郎工作室，2026 年 9 月在 Steam 推出試玩版，正式版預計 2026 年第 4 季上市。",
+    link: "#/news/2026-12-05-hiding-the-moon-steam"
+  },
+  {
     id: 7959, date: "2026.10.06", tag: "課程", color: "blue", num: "00",
     title: "115 學年度第 1 學期學生「Unity 證照輔導班」",
     excerpt: "Unity Certified User：Programmer 國際認證 · 11/14-11/15 · D0625 · 名額 20 人 · 楊智彰老師授課。",
