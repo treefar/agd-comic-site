@@ -291,6 +291,12 @@ const HeroChapter = () => (
 // CH.02 — 最新消息（標準 tier：頭條 2:1 + 三格新聞）
 const NEWS = [
   {
+    id: 7962, date: "2026.12.05", tag: "榮譽", color: "wine", num: "00",
+    title: "校友近況｜出書、上架 Steam、投入遊戲特效：四位學長姐的畢業之後",
+    excerpt: "宇倫學長出版速寫集《目下人生》，珮慈學姐所在的杯狗遊戲推出 Steam 遊戲《紅眼露比》，捷婷學姐任職博敦電子特效合成專員，宥彰學長進入尊博科技。",
+    link: "#/news/2026-12-05-alumni-updates"
+  },
+  {
     id: 7959, date: "2026.10.06", tag: "課程", color: "blue", num: "00",
     title: "115 學年度第 1 學期學生「Unity 證照輔導班」",
     excerpt: "Unity Certified User：Programmer 國際認證 · 11/14-11/15 · D0625 · 名額 20 人 · 楊智彰老師授課。",
