@@ -15,8 +15,8 @@ test("名單不是空的，slug 不重複", () => {
   assert.strictEqual(new Set(slugs).size, slugs.length, "slug 重複");
 });
 
-test("只寫名不寫姓：名字 1–2 個字，可加「學長／學姐」", () => {
-  for (const a of list) assert.match(a.name, /^[一-鿿]{1,2}(學長|學姐)?$/, `名字格式不對：${a.name}`);
+test("名字：兩個字加「學長／學姐」（只寫名；名字只有一個字的寫全名，2026-12-06 使用者指示）", () => {
+  for (const a of list) assert.match(a.name, /^[一-鿿]{2}(學長|學姐)$/, `名字格式不對：${a.name}`);
 });
 
 test("每筆都有合法的職涯分類（篩選按鈕用）", () => {
@@ -53,7 +53,7 @@ test("英文版每筆都用 slug 配到，名字寫成「拼音 (中文名)」",
   for (const a of list) {
     const e = en.find((x) => x.slug === a.slug);
     assert.ok(e, `英文缺 ${a.slug}`);
-    assert.match(e.name, /^[A-Z][a-z]+(-[a-z]+)? \([一-鿿]{1,2}\)$/, `英文名字格式不對：${e.name}`);
+    assert.match(e.name, /^([A-Z][a-z]+ )?[A-Z][a-z]+(-[a-z]+)? \([一-鿿]{2}\)$/, `英文名字格式不對：${e.name}`);
     assert.deepStrictEqual(Object.keys(e).sort(), Object.keys(a).sort(), `${a.slug} 中英欄位不同`);
   }
 });
