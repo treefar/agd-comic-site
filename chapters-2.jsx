@@ -748,6 +748,44 @@ const Testimonials = () => {
   );
 };
 
+// 學長姐現況（2026-12-05 使用者指示放第七話）：只寫名字不寫姓；屆別有的寫、沒有的留空；
+// 每句中文獨立一格，英日文靠 data/en/ui.json、data/ja/messages.json 整句對照。不放引言（沒有本人說的話不編）。
+const ALUMNI_NOW = [
+  { name: "宇倫學長", grad: "", field: "出版", color: "#fff",
+    role: "速寫集《目下人生》作者", note: "2026 年 9 月於 Pubu、Amazon Kindle 上架" },
+  { name: "珮慈學姐", grad: "", field: "獨立遊戲", color: "var(--accent-yellow)",
+    role: "杯狗遊戲團隊成員", note: "《紅眼露比》2026 年 7 月上架 Steam，獲「極度好評」" },
+  { name: "捷婷學姐", grad: "110 級", field: "遊戲特效", color: "#fff",
+    role: "博敦電子 特效合成專員", note: "雲科大設計學研究所碩士 · 鴻海獎學鯨得主" },
+  { name: "宥彰學長", grad: "112 級", field: "遊戲產業", color: "var(--accent-yellow)",
+    role: "任職尊博科技", note: "在學獲青春設計節遊戲設計組優選" },
+];
+
+const AlumniNow = () => (
+  <div className="comic-tier tier-1 tier-mid" id="alumni">
+    <Panel style={{ padding: 22 }}>
+      <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>AFTER GRADUATION · 學長姐現況</div>
+      <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>畢業之後，學長姐在這裡發光。</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginTop: 14 }}>
+        {ALUMNI_NOW.map((a) => (
+          <div key={a.name} style={{ padding: "14px 16px", background: a.color, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+              <span style={{ background: "var(--ink)", color: "var(--accent-yellow)", fontSize: 11, fontWeight: 900, padding: "2px 8px" }}>{a.field}</span>
+              {a.grad && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.75 }}>{a.grad}</span>}
+            </div>
+            <div className="h-display" style={{ fontSize: 22, lineHeight: 1.2 }}>{a.name}</div>
+            <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.8 }}>{a.note}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 14, textAlign: "right" }}>
+        <a href="#/news/2026-12-05-alumni-updates" style={{ display: "inline-block", background: "var(--ink)", color: "var(--accent-yellow)", padding: "8px 14px", textDecoration: "none", fontWeight: 900, fontSize: 13, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--accent-red)" }}>看完整報導 →</a>
+      </div>
+    </Panel>
+  </div>
+);
+
 const JoinChapter = () => (
   <section className="chapter" id="join" data-screen-label="07 Join">
     <div className="container">
@@ -861,6 +899,8 @@ const JoinChapter = () => (
         <QuizEntry />
 
         <Testimonials />
+
+        <AlumniNow />
 
         {/* TIER 2.5 — 官方連結集中區（樹德 + 招聯會 + 技專校院招聯會） */}
         <div className="comic-tier tier-1 tier-mid">
