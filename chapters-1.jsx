@@ -150,7 +150,7 @@ const HeroChapter = () => (
             {/* 6 格統計 — 3 欄 × 2 列 */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 14 }}>
               {[
-                { num: "13", unit: "位", label: "業界派老師", to: "#faculty", color: "var(--accent-red)" },
+                { num: "10", unit: "位", label: "業界派老師", to: "#faculty", color: "var(--accent-red)" },
                 { num: "12", unit: "間", label: "特色實驗室", to: "#labs", color: "var(--accent-blue)" },
                 { num: "811", unit: "張", label: "5 年取得證照", to: "#/stats/certifications", color: "var(--accent-red)" },
                 { num: "120+", unit: "件", label: "歷屆得獎", to: "#/stats/awards", color: "var(--ink)" },
@@ -703,7 +703,7 @@ const AboutChapter = () => (
           <div style={{ flex: 0.67, display: "flex", flexDirection: "column", gap: "var(--gutter)" }}>
             <Panel clickable className="bg-halftone-red" variant="red" style={{ padding: 22, position: "relative", flex: 1, overflow: "hidden" }}
               onClick={() => { window.location.hash = "#faculty"; }}>
-              <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 64, lineHeight: 1 }}>13</div>
+              <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 64, lineHeight: 1 }}>10</div>
               <div style={{ fontWeight: 800, fontSize: 13, marginTop: 4 }}>位業界派老師<br/>平均 15+ 年實戰</div>
               <div style={{ position: "absolute", bottom: 8, right: 14, fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em" }}>看陣容 →</div>
             </Panel>

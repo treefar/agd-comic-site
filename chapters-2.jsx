@@ -179,7 +179,7 @@ const FacultyCard = ({ f, i }) => {
   );
 };
 
-// 系辦行政人員（獨立一排，不併入老師陣容與 13 位老師的統計）
+// 系辦行政人員（獨立一排，不併入老師陣容與 10 位老師的統計）
 const STAFF = [
   { slug: "rita", name: "曹雨娟", en: "Rita", role: "系助理", duty: "系務行政與參訪安排", ext: "6102", email: "rita@stu.edu.tw",
     photo: "https://www.dgd.stu.edu.tw/wp-content/uploads/sites/132/2021/05/14192314/2021-AGDTeachers-rita.jpg" },
@@ -217,10 +217,14 @@ const StaffCard = ({ s }) => (
   </Panel>
 );
 
+// 首頁師資區不顯示的老師（本學期沒有排課），人數統計同步扣除
+const HIDDEN_FROM_HOME = ["陳寀瑜", "蔣天華", "尹立", "chentsaiyu", "chiangtienhua", "yinli"];
+
 const FacultyChapter = () => {
   // 優先讀本地 data/faculty.json（含完整 research/courses/achievements），fallback 用上方 FACULTY
   const remote = useDataset ? useDataset("faculty") : null;
-  const list = remote && remote.length ? remote : FACULTY;
+  // 本學期沒有排課的老師不放首頁（2026-12-05 使用者指示）；個人頁與 faculty.json 保留
+  const list = (remote && remote.length ? remote : FACULTY).filter((f) => !HIDDEN_FROM_HOME.includes(f.name) && !HIDDEN_FROM_HOME.includes(f.slug));
   const remoteStaff = useDataset ? useDataset("staff") : null;
   const staff = remoteStaff && remoteStaff.length ? remoteStaff : STAFF;
   return (
