@@ -1430,3 +1430,6 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 .lab-map-collage{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:6px;background:var(--ink);padding:6px;}
 .lab-map-tag{position:absolute;right:8px;bottom:8px;z-index:1;font-size:12px;font-weight:900;background:var(--paper);color:var(--ink);padding:2px 8px;border:2px solid var(--ink);}
 @media(max-width:760px){#labs .tier-1-2 > .panel:first-child{min-height:520px;}}
+/* 2026-12-05 導覽列加「校友現況」：桌機選單字級 14px→13px 才不換行；首頁第七話校友區錨點停在 sticky 選單下方 */
+@media(min-width:1181px){.topnav nav a{font-size:13px;}}
+#alumni{scroll-margin-top:90px;}

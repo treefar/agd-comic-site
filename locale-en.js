@@ -2037,6 +2037,7 @@ const SITE_EN_MESSAGES = {
   "任職尊博科技": "Works at Jumbo Technology (尊博科技)",
   "在學獲青春設計節遊戲設計組優選": "Won a Selected Work award in the Youth Innovative Design Festival (青春設計節) game design category as a student",
   "看完整報導 →": "READ THE FULL STORY →",
+  "校友現況": "Alumni",
   "動畫與遊戲設計系日間四技在校生；畢業資訊已核對112至115一般班，其他班別及入學年另核": "Current students in the Day Division Four-year program, Department of Animation and Game Design; graduation information has been verified for regular classes from academic years 112 to 115, while other classes and entry years are verified separately.",
   "辦事建議，不代表各單位核准結果": "Administrative advice; does not represent the approval results of individual offices.",
   "已截止日期不放主文，當期日期只按已核實公告呈現": "Expired dates are not included in the main text; current dates are presented only based on verified announcements.",
