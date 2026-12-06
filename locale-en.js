@@ -154,7 +154,7 @@ const SITE_EN_MESSAGES = {
   "承育學長": "Cheng-yu (承育)",
   "平面設計助理": "Graphic Design Assistant",
   "2022 青春設計節評審團獎、2018 臺中市創意節電競賽第一名": "2022 Youth Innovative Design Festival, Jury Award; 2018 Taichung Creative Festival esports contest, 1st place",
-  "莧竹學姐": "Hsien-chu (莧竹)",
+  "莧竹學長": "Hsien-chu (莧竹)",
   "遊戲開發企劃": "Game Development Planner",
   "2022 金點新秀設計獎、放視大賞銅獎、青春設計節評審團獎": "2022 Young Pin Design Award; Vision Get Wild Bronze; Youth Innovative Design Festival Jury Award",
   "仲宸學長": "Chung-chen (仲宸)",
