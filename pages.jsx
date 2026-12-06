@@ -50,7 +50,9 @@ const _BUILD_VER = '20261022shared';
 const _dataCache = {};
 const _MIN_LOAD_MS = 850; // Loading 至少顯示這麼久（讓動畫看得到）
 const useDataset = (type) => {
-  const [data, setData] = React.useState(_dataCache[type]);
+  // 2026-12-06：建置時把指定資料（目前只有 alumni）寫進頁面的 window.__AGD_SEED__，
+  // 預先產生的首頁就直接帶內容，不必等 fetch；搜尋引擎與 AI 爬蟲不跑程式也讀得到。開發版沒有種子，照舊 fetch。
+  const [data, setData] = React.useState(() => _dataCache[type] || (window.__AGD_SEED__ && window.__AGD_SEED__[type]) || undefined);
   React.useEffect(() => {
     if (data) return;
     const t0 = Date.now();

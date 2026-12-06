@@ -30,6 +30,16 @@ const EXCLUDE = new Set([
 
 const fail = (msg) => { console.error("[build] 失敗：" + msg); process.exit(1); };
 
+// 種子資料（2026-12-06）：首頁要靠 fetch 才出現的區塊，建置時先把資料寫進頁面，
+// 預先產生的 HTML 就帶完整文字（搜尋引擎與 AI 爬蟲不跑程式也讀得到）。瀏覽器端 useDataset 會先讀這份，內容一致才不會閃。
+// 只放首頁用得到、體積小的資料；key 與 useDataset("...") 的名稱相同。
+const SEED_TYPES = ["alumni"];
+const SEED = Object.fromEntries(SEED_TYPES.map((t) => [t, JSON.parse(fs.readFileSync(path.join(ROOT, "data", t + ".json"), "utf8"))]));
+// 放進 <script> 時把 < 換掉，資料裡就算出現 </script> 也不會截斷頁面
+const SEED_SCRIPT = JSON.stringify(SEED).replace(/</g, "\\u003c");
+// 預先產生的首頁一定要出現的文字（每份種子資料抽第一筆的名字）
+const REQUIRED_SEED_TEXT = SEED_TYPES.map((t) => SEED[t][0] && SEED[t][0].name).filter(Boolean);
+
 // 讀全部 JSX，依序接成同一個模組（等同原本多支 classic script 共用全域作用域）
 createRequire(import.meta.url)('./build-translations.cjs');
 createRequire(import.meta.url)('./build-ja-translations.cjs');
@@ -43,7 +53,7 @@ import { createPortal } from "react-dom";
 const SERVER_PRELUDE = `import React from "react";
 import { renderToString } from "react-dom/server";
 const ReactDOM = {};
-const window = { location: { hash: "" }, parent: { postMessage() {} }, __AGD_PRERENDERED__: true };
+const window = { location: { hash: "" }, parent: { postMessage() {} }, __AGD_PRERENDERED__: true, __AGD_SEED__: ${JSON.stringify(SEED)} };
 `;
 const SERVER_EPILOGUE = `
 export const renderApp = () => renderToString(React.createElement(App));
@@ -67,6 +77,7 @@ await build({
 const { renderApp } = createRequire(import.meta.url)(path.join(TMP, "ssr.cjs"));
 const appHtml = renderApp();
 for (const id of REQUIRED_IDS) if (!appHtml.includes(`id="${id}"`)) fail(`預渲染結果缺少章節 #${id}`);
+for (const s of REQUIRED_SEED_TEXT) if (!appHtml.includes(s)) fail(`預渲染結果缺少種子資料文字「${s}」`);
 
 // 2) 瀏覽器 bundle（React production，一併打包，不再依賴 unpkg 與 Babel）
 const result = await build({
@@ -92,7 +103,8 @@ html = html.replace(scriptRe, "").replace(babelRe, "");
 const verComment = /<!-- BUILD_VER:[^\n]*-->\r?\n/;
 if (!verComment.test(html)) fail("找不到 BUILD_VER 註解，無法定位 script 插入點");
 html = html.replace(verComment, MARK + "\n");
-html = html.replace(MARK, `<script>window.__AGD_PRERENDERED__ = true;</script>\n<script src="${bundleName}"></script>`);
+// 用函式回傳取代字串，資料裡的 $ 才不會被當成取代符號
+html = html.replace(MARK, () => `<script>window.__AGD_PRERENDERED__ = true;window.__AGD_SEED__ = ${SEED_SCRIPT};</script>\n<script src="${bundleName}"></script>`);
 // unpkg preconnect 已無用
 html = html.replace(/[ \t]*<!-- 預先連線到 React \/ Babel CDN[^\n]*-->\r?\n/, "").replace(/[ \t]*<link rel="preconnect" href="https:\/\/unpkg\.com"[^>]*\/>\r?\n/, "");
 if (!html.includes('<div id="root"></div>')) fail("模板找不到 <div id=\"root\"></div>");

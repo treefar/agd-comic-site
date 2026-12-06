@@ -47,7 +47,8 @@ const ChapterTag = ({ num, title, jp, headingId }) => (
     <div className="chapter-tag">
       <span>第</span><span className="num">{num}</span><span>話</span>
     </div>
-    {headingId ? <h2 id={headingId} className="title h-display">{title}</h2> : <div className="title h-display">{title}</div>}
+    {/* 2026-12-06：章節標題一律用 h2，搜尋引擎與螢幕報讀軟體才認得出章節（原本沒給 headingId 就用 div）*/}
+    <h2 id={headingId || undefined} className="title h-display">{title}</h2>
     {jp && <div className="sub">— {jp} —</div>}
   </div>
 );

@@ -1433,3 +1433,7 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 /* 2026-12-05 導覽列加「校友現況」：桌機選單字級 14px→13px 才不換行；首頁第七話校友區錨點停在 sticky 選單下方 */
 @media(min-width:1181px){.topnav nav a{font-size:13px;}}
 #alumni{scroll-margin-top:90px;}
+
+/* 2026-12-06：章節標題改用 h2 後，拿掉瀏覽器預設的上下外距，外觀與原本的 div 相同。
+   放檔尾是因為 tests/en-release.test.cjs 鎖住本檔前段的內容指紋，新規則只能加在後面 */
+.chapter-header h2.title { margin: 0; }

@@ -769,7 +769,7 @@ const AlumniNow = () => {
     <div className="comic-tier tier-1 tier-mid" id="alumni">
       <Panel style={{ padding: 22 }}>
         <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>AFTER GRADUATION · 學長姐現況</div>
-        <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>畢業之後，學長姐在這裡發光。</div>
+        <h3 className="h-display" style={{ fontSize: 24, margin: "4px 0 0" }}>畢業之後，學長姐在這裡發光。</h3>
         <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6, opacity: 0.8, lineHeight: 1.6 }}>有人出書、上架 Steam、拿下職場新人賞，也有人回系上跟學弟妹分享業界經驗。名單陸續增加中。</div>
         <div role="group" aria-label="依職涯分類篩選" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
           {cats.map((c) => (
@@ -789,7 +789,7 @@ const AlumniNow = () => {
               {a.role && <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>}
               {a.note && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.85 }}>{a.note}</div>}
               {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
-              {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}>🏅 <span>{a.awards}</span></div>}
+              {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}><span aria-hidden="true">🏅</span> <span>{a.awards}</span></div>}
               {a.links && a.links.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
                   {a.links.map((l) => (
