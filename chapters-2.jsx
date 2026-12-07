@@ -753,7 +753,8 @@ const Testimonials = () => {
 // 畫面上每句中文都獨立一格，由 siteText 翻譯。2026-12-05 使用者指示：全部上線、只寫名不寫姓、三語都有。
 // 每筆欄位：name、grad（「111 級」）、gradEstimated（推估才寫 true）、role、note、honor（紅底獎項）、story（黑底亮點）、team、awards、links[{label,url}]、tags（篩選分類）
 // 排序與格式由 tests/alumni-data.test.cjs 檢查；資料來源與屆別推估方式記在交接檔 2026-12-05 條與原分支註解
-const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "跨域"];
+// 2026-12-07 加四位（老師回覆的近五年專題優秀畢業生：昕媛、宜慧、嘉萱、舒涵），屆別未提供先不寫；三位就讀研究所，使用者同意新增「升學」分類
+const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "升學", "跨域"];
 
 const AlumniNow = () => {
   const list = useDataset ? useDataset("alumni") : null;

@@ -7,7 +7,7 @@ const path = require("node:path");
 const list = require(path.join(__dirname, "..", "data", "alumni.json"));
 const en = require(path.join(__dirname, "..", "data", "en", "alumni.json"));
 const ja = require(path.join(__dirname, "..", "data", "ja", "messages.json"));
-const CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "跨域"];
+const CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "升學", "跨域"];
 
 test("名單不是空的，slug 不重複", () => {
   assert.ok(Array.isArray(list) && list.length > 0);
