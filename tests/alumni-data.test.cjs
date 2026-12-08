@@ -26,14 +26,13 @@ test("每筆都有合法的職涯分類（篩選按鈕用）", () => {
   }
 });
 
-test("屆別格式為「數字 級」，推估旗標只能是 true", () => {
+test("屆別格式為「數字 級」，不可以再標「推估」（2026-12-08 使用者指示：不要有推估的寫法）", () => {
   for (const a of list) {
     if (a.grad !== undefined) assert.match(a.grad, /^\d{2,3} 級$/, `${a.slug} 屆別格式錯：${a.grad}`);
-    if (a.gradEstimated !== undefined) {
-      assert.strictEqual(a.gradEstimated, true);
-      assert.ok(a.grad, `${a.slug} 標了推估卻沒有屆別`);
-    }
+    assert.strictEqual(a.gradEstimated, undefined, `${a.slug} 還留著推估旗標`);
   }
+  for (const e of en) assert.strictEqual(e.gradEstimated, undefined, `英文 ${e.slug} 還留著推估旗標`);
+  assert.ok(!JSON.stringify(list).includes("推估"), "資料裡還有「推估」字樣");
 });
 
 test("依屆別由新到舊排列，沒有屆別的放最後（2026-12-01 使用者指示）", () => {

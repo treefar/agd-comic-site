@@ -751,7 +751,7 @@ const Testimonials = () => {
 // 學長姐現況（第七話）：2026-12-05 合併 11/30 校友專區（26 位，原分支 claude/alumni-20261130）與 12/5 四位學長姐，共 29 位。
 // 資料 data/alumni.json（中文正本，每筆有 slug）；英文 data/en/alumni.json 用 slug 配對、日文 data/ja/messages.json 整句對照，
 // 畫面上每句中文都獨立一格，由 siteText 翻譯。2026-12-05 使用者指示：全部上線、只寫名不寫姓、三語都有。
-// 每筆欄位：name、grad（「111 級」）、gradEstimated（推估才寫 true）、role、note、honor（紅底獎項）、story（黑底亮點）、team、awards、links[{label,url}]、tags（篩選分類）
+// 每筆欄位：name、grad（「111 級」；不標「推估」，使用者 2026-12-08 指示）、role、note、honor（紅底獎項）、story（黑底亮點）、team、awards、links[{label,url}]、tags（篩選分類）
 // 排序與格式由 tests/alumni-data.test.cjs 檢查；資料來源與屆別推估方式記在交接檔 2026-12-05 條與原分支註解
 // 2026-12-07 加四位（老師回覆的近五年專題優秀畢業生：昕媛、宜慧、嘉萱、舒涵），屆別未提供先不寫；三位就讀研究所，使用者同意新增「升學」分類
 const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "升學", "跨域"];
@@ -786,7 +786,7 @@ const AlumniNow = () => {
               {a.honor && <div><span style={{ ...tagStyle, background: "var(--accent-red, #e63946)", color: "#fff" }}>🏆 <span>{a.honor}</span></span></div>}
               {a.story && <div><span style={{ ...tagStyle, background: "var(--ink)", color: "var(--accent-yellow)" }}>★ <span>{a.story}</span></span></div>}
               <div className="h-display" style={{ fontSize: 20, lineHeight: 1.2 }}>{a.name}</div>
-              {a.grad && <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.75 }}><span>{a.grad}</span>{a.gradEstimated && <span>（推估）</span>}</div>}
+              {a.grad && <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.75 }}><span>{a.grad}</span></div>}
               {a.role && <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>}
               {a.note && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.85 }}>{a.note}</div>}
               {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
