@@ -122,7 +122,7 @@ const SITE_EN_MESSAGES = {
   "國立雲林科技大學 視覺傳達設計系碩士班": "Master's Program, Department of Visual Communication Design, National Yunlin University of Science and Technology",
   "承恩學長": "Cheng-en (承恩)",
   "114 級": "Class of 114",
-  "東吳高級工業家事職業學校 多媒體設計科": "Multimedia Design Dept., Tung Wu Industrial & Home Economics Vocational High School",
+  "東吳高級工業家事職業學校 多媒體設計科 教師": "Teacher, Multimedia Design Dept., Tung Wu Industrial & Home Economics Vocational High School",
   "2025 放視大賞動畫類入圍（畢製《失竊的秘方》）": "2025 Vision Get Wild, Animation finalist (graduation project 《失竊的秘方》)",
   "教育": "Education",
   "浩原學長": "Hao-yuan (浩原)",
