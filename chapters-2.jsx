@@ -751,7 +751,7 @@ const Testimonials = () => {
 // 學長姐現況（第七話）：2026-12-05 合併 11/30 校友專區（26 位，原分支 claude/alumni-20261130）與 12/5 四位學長姐，共 29 位。
 // 資料 data/alumni.json（中文正本，每筆有 slug）；英文 data/en/alumni.json 用 slug 配對、日文 data/ja/messages.json 整句對照，
 // 畫面上每句中文都獨立一格，由 siteText 翻譯。2026-12-05 使用者指示：全部上線、只寫名不寫姓、三語都有。
-// 每筆欄位：name、grad（「111 級」；不標「推估」，使用者 2026-12-08 指示）、role、note、honor（紅底獎項）、story（黑底亮點）、team、awards、links[{label,url}]、tags（篩選分類）
+// 每筆欄位：name、grad（「111 級」；不標「推估」，使用者 2026-12-08 指示）、role、note、honor（獎項）、story（亮點）、team、awards、links[{label,url}]、tags（篩選分類）
 // 排序與格式由 tests/alumni-data.test.cjs 檢查；資料來源與屆別推估方式記在交接檔 2026-12-05 條與原分支註解
 // 2026-12-07 加四位（老師回覆的近五年專題優秀畢業生：昕媛、宜慧、嘉萱、舒涵），屆別未提供先不寫；三位就讀研究所，使用者同意新增「升學」分類
 const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "升學", "跨域"];
@@ -771,7 +771,7 @@ const AlumniNow = () => {
     if (a.grad !== lastGrad) { band += 1; lastGrad = a.grad; }
     return band % 2 === 0;
   });
-  const tagStyle = { display: "inline-block", fontSize: 11, fontWeight: 900, border: "2px solid var(--ink)", padding: "1px 7px", lineHeight: 1.45 };
+  const awardLine = { fontSize: 12, fontWeight: 700, lineHeight: 1.55 };
   const btnStyle = { textDecoration: "none", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "6px 12px", fontWeight: 900, fontSize: 13 };
   return (
     <div className="comic-tier tier-1 tier-mid" id="alumni">
@@ -790,23 +790,20 @@ const AlumniNow = () => {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 14 }}>
           {shown.map((a, i) => (
             <div key={a.slug} data-alumni={a.slug} style={{ padding: "12px 14px", background: yellow[i] ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
-              {/* 版面順序（2026-12-08 使用者指示）：名字一律在最上面；得獎與亮點統一收在卡片下半部的虛線區，沒有得獎的卡片就沒有這一區 */}
+              {/* 版面順序（2026-12-08 使用者指示）：名字一律在最上面，往下依序是職稱、補充、得獎、團隊、連結 */}
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                 <div className="h-display" style={{ fontSize: 20, lineHeight: 1.2 }}>{a.name}</div>
                 {a.grad && <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.75, whiteSpace: "nowrap" }}><span>{a.grad}</span></div>}
               </div>
               {a.role && <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>}
               {a.note && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.85 }}>{a.note}</div>}
-              {(a.honor || a.story || a.team || a.awards) && (
-                <div style={{ marginTop: "auto", paddingTop: 8, borderTop: "2px dashed var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
-                  {a.honor && <div><span style={{ ...tagStyle, background: "var(--accent-red, #e63946)", color: "#fff" }}>🏆 <span>{a.honor}</span></span></div>}
-                  {a.story && <div><span style={{ ...tagStyle, background: "var(--ink)", color: "var(--accent-yellow)" }}>★ <span>{a.story}</span></span></div>}
-                  {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
-                  {a.awards && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55 }}><span aria-hidden="true">🏅</span> <span>{a.awards}</span></div>}
-                </div>
-              )}
+              {/* 得獎與亮點（honor、story、awards）同一種樣式：不加底色外框，直接接在職稱下面（2026-12-08 使用者指示） */}
+              {a.story && <div style={awardLine}><span aria-hidden="true">🏅</span> <span>{a.story}</span></div>}
+              {a.honor && <div style={awardLine}><span aria-hidden="true">🏅</span> <span>{a.honor}</span></div>}
+              {a.awards && <div style={awardLine}><span aria-hidden="true">🏅</span> <span>{a.awards}</span></div>}
+              {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
               {a.links && a.links.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: (a.honor || a.story || a.team || a.awards) ? 4 : "auto" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: "auto", paddingTop: 4 }}>
                   {a.links.map((l) => (
                     <a key={l.url} href={l.url} target="_blank" rel="noopener" style={{ fontSize: 12, fontWeight: 900, textDecoration: "none", color: "var(--paper)", background: "var(--ink)", border: "2px solid var(--ink)", padding: "1px 8px", lineHeight: 1.5 }}><span>{l.label}</span> ↗</a>
                   ))}
