@@ -764,6 +764,13 @@ const AlumniNow = () => {
   list.forEach((a) => (a.tags || []).forEach((tg) => { counts[tg] = (counts[tg] || 0) + 1; }));
   const cats = ["全部", ...ALUMNI_CATS.filter((c) => counts[c])];
   const shown = cat === "全部" ? list : list.filter((a) => (a.tags || []).includes(cat));
+  // 卡片底色：同一屆同一個顏色，換一屆就黃白交替；沒寫屆別的一律白色（2026-12-08 使用者指示統一分配，取代原本「每三張一張黃」）
+  let band = -1, lastGrad = null;
+  const yellow = shown.map((a) => {
+    if (!a.grad) return false;
+    if (a.grad !== lastGrad) { band += 1; lastGrad = a.grad; }
+    return band % 2 === 0;
+  });
   const tagStyle = { display: "inline-block", fontSize: 11, fontWeight: 900, border: "2px solid var(--ink)", padding: "1px 7px", lineHeight: 1.45 };
   const btnStyle = { textDecoration: "none", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "6px 12px", fontWeight: 900, fontSize: 13 };
   return (
@@ -782,17 +789,24 @@ const AlumniNow = () => {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 14 }}>
           {shown.map((a, i) => (
-            <div key={a.slug} data-alumni={a.slug} style={{ padding: "12px 14px", background: i % 3 === 1 ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
-              {a.honor && <div><span style={{ ...tagStyle, background: "var(--accent-red, #e63946)", color: "#fff" }}>🏆 <span>{a.honor}</span></span></div>}
-              {a.story && <div><span style={{ ...tagStyle, background: "var(--ink)", color: "var(--accent-yellow)" }}>★ <span>{a.story}</span></span></div>}
-              <div className="h-display" style={{ fontSize: 20, lineHeight: 1.2 }}>{a.name}</div>
-              {a.grad && <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.75 }}><span>{a.grad}</span></div>}
+            <div key={a.slug} data-alumni={a.slug} style={{ padding: "12px 14px", background: yellow[i] ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
+              {/* 版面順序（2026-12-08 使用者指示）：名字一律在最上面；得獎與亮點統一收在卡片下半部的虛線區，沒有得獎的卡片就沒有這一區 */}
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+                <div className="h-display" style={{ fontSize: 20, lineHeight: 1.2 }}>{a.name}</div>
+                {a.grad && <div style={{ fontSize: 11, fontWeight: 800, opacity: 0.75, whiteSpace: "nowrap" }}><span>{a.grad}</span></div>}
+              </div>
               {a.role && <div style={{ fontSize: 14, fontWeight: 800, lineHeight: 1.5 }}>{a.role}</div>}
               {a.note && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.6, opacity: 0.85 }}>{a.note}</div>}
-              {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
-              {a.awards && <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, paddingTop: 6, borderTop: "2px dashed var(--ink)", lineHeight: 1.55 }}><span aria-hidden="true">🏅</span> <span>{a.awards}</span></div>}
+              {(a.honor || a.story || a.team || a.awards) && (
+                <div style={{ marginTop: "auto", paddingTop: 8, borderTop: "2px dashed var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
+                  {a.honor && <div><span style={{ ...tagStyle, background: "var(--accent-red, #e63946)", color: "#fff" }}>🏆 <span>{a.honor}</span></span></div>}
+                  {a.story && <div><span style={{ ...tagStyle, background: "var(--ink)", color: "var(--accent-yellow)" }}>★ <span>{a.story}</span></span></div>}
+                  {a.team && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55, opacity: 0.85 }}>{a.team}</div>}
+                  {a.awards && <div style={{ fontSize: 12, fontWeight: 700, lineHeight: 1.55 }}><span aria-hidden="true">🏅</span> <span>{a.awards}</span></div>}
+                </div>
+              )}
               {a.links && a.links.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: (a.honor || a.story || a.team || a.awards) ? 4 : "auto" }}>
                   {a.links.map((l) => (
                     <a key={l.url} href={l.url} target="_blank" rel="noopener" style={{ fontSize: 12, fontWeight: 900, textDecoration: "none", color: "var(--paper)", background: "var(--ink)", border: "2px solid var(--ink)", padding: "1px 8px", lineHeight: 1.5 }}><span>{l.label}</span> ↗</a>
                   ))}
