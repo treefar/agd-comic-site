@@ -111,6 +111,8 @@ for (const x of pages) ok(!/115 學年度招生已結束|agdc-notice/.test(x.htm
   ok(err, 'FAQ 修補在舊句缺少時沒有丟錯');
   err = null; try { faq.apply(raw + q1.old); } catch (e) { err = e; }
   ok(err, 'FAQ 修補在舊句出現兩次時沒有丟錯');
+  ok(faq.apply(out.replace(q1.next, q1.prev)) === out, 'FAQ 修補沒把漏掉境外生招生的版本補回');
+  ok(/境外生招生/.test(q1.next), 'FAQ Q1 缺境外生招生（使用者 2026-12-16 確認還在收）');
   // Q3 新文字每個數字都要對得上招生資料
   const sel = D.admission.find((y) => y.slug === 'selection').content;
   ok(/備審資料 60%/.test(sel) && /專題實作、實習科目學習成果 35%（至少要上傳 1 件）/.test(sel), 'FAQ Q3 的 60%／35%／至少 1 件與甄選入學資料不符');
