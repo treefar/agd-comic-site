@@ -4,7 +4,7 @@
 // 同一份程式在 Node（產生預覽、跑檢查）與瀏覽器（實際寫入 WordPress）都能用
 (function (root) {
   const SITE = 'https://www.dgd.stu.edu.tw/';
-  const UPDATED = '2026-11-03';
+  const UPDATED = '2026-12-16';
 
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const p = (s) => `<p>${esc(s)}</p>`;
@@ -130,11 +130,12 @@
   // ---------- 招生 ----------
   const ADM_PAGE = { 'high-school-application': '高中申請/', selection: '甄選入學/', 'tech-star': '科技繁星/', 'tech-elite': '技優甄選/', 'special-selection': '特殊選才/', scholarship: '菁英獎學金/', visit: '參訪聯繫師長/' };
 
-  // 116 學年度名額已核定、各管道時程尚未公告；參訪全年開放、獎學金（115 學年度起）不加註
+  // 116 學年度名額與時程已公告（資料在 data/admission.json），正式規定以招生簡章為準
+  // 不加提示：參訪全年開放、獎學金（115 學年度起）、116 學年度無名額的管道（hidden，例：申請入學，頁面不可暗示有招生）
   // 不用 agdc-notice：那個樣式會畫「已截止」印章（wp-skin/comic-skin.css）
-  const ADM_NOTE = '116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。';
+  const ADM_NOTE = '以下為 116 學年度招生資訊；正式資格、方式與時程以招生簡章為準。';
   const admNote = () => `<p><strong>${esc(ADM_NOTE)}</strong></p>`;
-  const admissionNotice = (x) => (/116/.test(x.year || '') && x.slug !== 'visit' ? admNote() : '');
+  const admissionNotice = (x) => (/116/.test(x.year || '') && x.slug !== 'visit' && !x.hidden ? admNote() : '');
 
   // pageTitle：WordPress 頁面標題（主題畫成黃色貼紙 h1）；跟資料標題相同就不輸出 h2，避免同一個標題出現兩次
   function admissionPage(x, pageTitle) {
@@ -361,6 +362,7 @@
       { id: 6906, label: '高中申請', html: admissionPage(adm('high-school-application'), '高中申請') },
       { id: 6926, label: '甄選入學', html: admissionPage(adm('selection'), '甄選入學') },
       { id: 6908, label: '科技繁星', html: admissionPage(adm('tech-star'), '科技繁星') },
+      { id: 6902, label: '特殊選才', html: admissionPage(adm('special-selection'), '特殊選才') },
       { id: 6919, label: '技優甄選', html: admissionPage(adm('tech-elite'), '技優甄審') },
       { id: 1952, label: '技優甄審（舊頁）', html: admissionPage(adm('tech-elite'), '技優甄審') },
       { id: 2001, label: '菁英獎學金', html: admissionPage(adm('scholarship'), '菁英獎學金') },

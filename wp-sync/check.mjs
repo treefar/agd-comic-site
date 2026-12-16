@@ -47,13 +47,74 @@ for (const x of [...pages, { id: widget.id, label: '小工具', html: widget.htm
     ok(open === close, `${x.label} <${t}> 開關不成對（${open}/${close}）`);
   }
 }
-// 8. 116 學年度招生頁（參訪、獎學金除外）都要有「名額已核定、時程依簡章」提示；不可再出現 115 已結束或已截止印章
-for (const id of [7139, 6906, 6926, 6908, 6919, 1952]) {
+// 8. 116 學年度有招生的頁（招生一覽與各管道頁）都要有「以下為 116 學年度招生資訊；正式…以招生簡章為準。」提示；
+//    6906（116 無名額）、參訪、獎學金不可出現；不可再出現 115 已結束或已截止印章
+const ADM_NOTE_TEXT = '以下為 116 學年度招生資訊；正式資格、方式與時程以招生簡章為準。';
+for (const id of [7139, 6926, 6908, 6902, 6919, 1952]) {
   const x = pages.find((y) => y.id === id);
-  ok(x && /116 學年度名額已核定/.test(x.html), `招生頁 ${id} 缺「116 學年度名額已核定」提示`);
+  ok(x && x.html.includes(ADM_NOTE_TEXT), `招生頁 ${id} 缺「${ADM_NOTE_TEXT}」提示`);
 }
-for (const id of [3138, 2001]) ok(!/116 學年度名額已核定/.test(pages.find((y) => y.id === id).html), `頁 ${id} 不應出現招生提示`);
+for (const id of [6906, 3138, 2001]) ok(!pages.find((y) => y.id === id).html.includes(ADM_NOTE_TEXT), `頁 ${id} 不應出現招生提示`);
+for (const x of pages) ok(!x.html.includes('116 學年度名額已核定'), `${x.label} 還有舊版招生提示`);
 for (const x of pages) ok(!/115 學年度招生已結束|agdc-notice/.test(x.html), `${x.label} 還有 115 已結束提示`);
+// 8a. 6906 是 116 無名額的管道（hidden）：必須真的有名額 0 的說明，頁面不可出現報名時程之類暗示招生的區塊
+{
+  const s = D.admission.find((y) => y.slug === 'high-school-application');
+  const h = pages.find((y) => y.id === 6906).html;
+  ok(s && s.hidden === true && /無名額|0 名/.test((s.quota || '') + (s.content || '')), '6906 資料不再是 116 無名額，請重新檢視提示處理');
+  ok(/不招生/.test(h), '6906 頁沒有「不招生」說明');
+}
+// 8b. 特殊選才頁（6902）須含資料裡的繳費截止與報名截止（從 data 讀）
+{
+  const s = D.admission.find((y) => y.slug === 'special-selection');
+  const h = pages.find((y) => y.id === 6902)?.html || '';
+  const pay = (s.timeline || []).find((t) => /繳費截止/.test(t.label));
+  const reg = (s.timeline || []).find((t) => /報名截止/.test(t.label));
+  ok(pay && h.includes(gen.esc(pay.date)), '6902 缺繳費截止日期');
+  ok(reg && h.includes(gen.esc(reg.date)), '6902 缺報名截止日期');
+}
+// 8c. timeline 非空的招生管道頁：每一筆的日期與標籤都要出現在頁面
+{
+  const SLUG_IDS = { selection: [6926], 'tech-star': [6908], 'special-selection': [6902], 'tech-elite': [6919, 1952] };
+  for (const [slug, pids] of Object.entries(SLUG_IDS)) {
+    const s = D.admission.find((y) => y.slug === slug);
+    ok(s && s.timeline && s.timeline.length, `${slug} 沒有 timeline 資料，檢查失去意義`);
+    for (const pid of pids) {
+      const h = pages.find((y) => y.id === pid)?.html || '';
+      for (const t of s.timeline || []) {
+        ok(h.includes(gen.esc(t.date)), `頁 ${pid} 缺時程日期「${t.date}」`);
+        ok(h.includes(gen.esc(t.label)), `頁 ${pid} 缺時程標籤「${t.label}」`);
+      }
+    }
+  }
+}
+// 8d. 招生一覽：每個 hidden 不為 true 的管道，名稱與名額都要出現
+{
+  const h = pages.find((y) => y.id === 7139).html;
+  for (const s of D.admission.filter((y) => y.hidden !== true)) {
+    ok(h.includes(gen.esc(s.title)), `招生一覽缺管道名稱「${s.title}」`);
+    ok(!s.quota || h.includes(gen.esc(s.quota)), `招生一覽缺「${s.title}」名額「${s.quota}」`);
+  }
+  for (const s of D.admission.filter((y) => y.hidden === true)) ok(!h.includes(gen.esc(s.title + '｜')), `招生一覽不應列出 hidden 管道「${s.title}」`);
+}
+// 8e. 常見問題 7135 修補（faq-patch.js）小測試：正常替換、重跑不變、舊句缺少時丟錯
+{
+  const faq = require('./faq-patch.js');
+  const [q1, q3] = faq.PAIRS;
+  ok(faq.id === 7135, 'faq-patch id 應為 7135');
+  const raw = `<h3>Q1</h3>\n<p>A：${q1.old}</p>\n<p>其他一字不動 ${'<b>x</b>'}</p>\n<h3>Q3</h3>\n<p>A：${q3.old}</p>\n<p>尾</p>`;
+  const out = faq.apply(raw);
+  ok(out === raw.replace(q1.old, q1.next).replace(q3.old, q3.next), 'FAQ 修補結果不是只換兩句');
+  ok(out.includes(q1.next) && out.includes(q3.next) && !out.includes(q1.old) && !out.includes(q3.old), 'FAQ 修補沒換乾淨');
+  ok(faq.apply(out) === out, 'FAQ 修補重跑結果不同');
+  let err = null; try { faq.apply(raw.replace(q3.old, '被改過的別句')); } catch (e) { err = e; }
+  ok(err, 'FAQ 修補在舊句缺少時沒有丟錯');
+  err = null; try { faq.apply(raw + q1.old); } catch (e) { err = e; }
+  ok(err, 'FAQ 修補在舊句出現兩次時沒有丟錯');
+  // Q3 新文字每個數字都要對得上招生資料
+  const sel = D.admission.find((y) => y.slug === 'selection').content;
+  ok(/備審資料 60%/.test(sel) && /專題實作、實習科目學習成果 35%（至少要上傳 1 件）/.test(sel), 'FAQ Q3 的 60%／35%／至少 1 件與甄選入學資料不符');
+}
 ok(!/高中申請|申請入學/.test(pages.find((y) => y.id === 7139).html), '招生一覽不應列出申請入學');
 // 9. 小工具不可再出現舊系名
 ok(!/數位科技與遊戲設計系/.test(widget.html), '小工具還有舊系名');
