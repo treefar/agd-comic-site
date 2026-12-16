@@ -1466,3 +1466,46 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
  .topnav .brand{min-width:0;flex-shrink:1!important;}
  .topnav .brand>div>span:nth-child(2){display:none;}
 }
+
+/* 2026-12-16 手機補修第二輪：長清單先收起來、小字與小按鈕放大、紅色加深、數字格不再被切 */
+.m-fold{display:contents;}
+.m-more-btn{display:none;}
+@media(max-width:1180px){
+ :root{--accent-red:#d62839!important;}
+ #root .back-link{display:inline-flex;align-items:center;min-height:44px;padding-right:12px;font-size:16px;}
+ #root .floating-cta a{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px!important;opacity:1;}
+ #root :is(.foot .end,.foot-banner,.lab-map-tag){font-size:13px!important;}
+ #root #alumni a{display:inline-flex;align-items:center;gap:4px;min-height:40px;}
+ #root .swd-motion{min-height:40px;font-size:13px;}
+ #root .swd-motion input{width:22px;height:22px;}
+ #root .lab-foot{flex-wrap:wrap;gap:8px;}
+ #root .lab-foot>span{white-space:nowrap;}
+ #root .lab-foot a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px!important;font-size:14px;white-space:nowrap;}
+ #root .chapter-header>a{display:inline-flex!important;align-items:center;min-height:44px;}
+}
+@media(max-width:760px){
+ #root .news-headline>div>div,#root .news-headline div[style*="Bowlby One"]{font-size:13px!important;}
+ #root .news-headline .h-display{font-size:22px!important;} #root .news-headline div[style*="font-size:14px"],#root .news-headline div[style*="font-size: 14px"]{font-size:14px!important;}
+ #root .comic-tier.tier-1-1-1>.panel div[style*="12.5px"]{font-size:13px!important;}
+ #root .hero-stats{gap:8px!important;}
+ #root .hero-stats>a{padding:10px 8px!important;min-width:0;}
+ #root .hero-stats>a span[style*="32px"]{font-size:24px!important;}
+ #root .hero-original-copy>div:first-child{color:#a81c2b!important;}
+}
+@media(max-width:600px){
+ .m-fold:not(.is-open) .m-extra{display:none!important;}
+ .m-fold:not(.is-open) .video-wall>:nth-child(n+7){display:none!important;}
+ .m-more-btn{display:block;width:100%;margin-top:12px;min-height:48px;background:var(--accent-yellow);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:900 16px 'Noto Sans TC',sans-serif;cursor:pointer;}
+ .comic-page>.m-fold>.m-more-btn{margin:10px 0;}
+ #root .about-stats{display:none!important;}
+ .chapter{padding:10px 0 4px;}
+ #labs .tier-1-1{flex-direction:row;}
+ #labs .tier-1-1>.panel{flex:1 1 0;min-width:0;}
+ #labs .tier-1-1>.panel .h-display{font-size:16px!important;}
+}
+/* 2026-12-16 較窄的筆電：右下快捷鈕改成貼右緣的直排小籤，不再蓋住卡片文字；「我適合哪個管道」頂端已有同一顆，這裡收起 */
+@media(min-width:1181px) and (max-width:1500px){
+ #root .floating-cta{right:2px!important;}
+ #root .floating-cta a{writing-mode:vertical-rl;padding:10px 6px!important;font-size:13px!important;border-width:2px!important;box-shadow:2px 2px 0 var(--ink)!important;}
+ #root .floating-cta a[href="#/guide/start"]{display:none!important;}
+}

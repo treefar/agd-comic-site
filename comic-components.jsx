@@ -519,6 +519,19 @@ const TopNav = () => {
 // num: 下一話的編號 ("03")
 // title: 下一話標題 ("第三話 — 我們在做什麼")
 // hint: 上方小字提示 ("讀完了嗎?" / 預設 "READ NEXT")
+// 手機收合：手機（≤600px）先藏起 .m-extra，按鈕展開；平板與電腦全部顯示（styles.css）。
+// 展開狀態記在 _foldOpen，從詳情頁按返回時維持展開，捲動位置才對得上。
+const _foldOpen = {};
+const Fold = ({ id, label, children }) => {
+  const [open, setOpen] = React.useState(!!_foldOpen[id]);
+  return (
+    <div className={"m-fold" + (open ? " is-open" : "")}>
+      {children}
+      {!open && <button type="button" className="m-more-btn" onClick={() => { _foldOpen[id] = true; setOpen(true); }}>{label}</button>}
+    </div>
+  );
+};
+
 const ChapterNext = ({ to, num, title, hint = "READ NEXT", currentLabel }) => (
   <a
     href={to}
@@ -547,4 +560,4 @@ const ChapterNext = ({ to, num, title, hint = "READ NEXT", currentLabel }) => (
   </a>
 );
 
-Object.assign(window, { PH, Bubble, SFX, ChapterTag, Panel, FlowArrow, AdmissionAlert, TopNav, ChapterNext, GlobalClickFx });
+Object.assign(window, { PH, Bubble, SFX, ChapterTag, Panel, FlowArrow, AdmissionAlert, TopNav, ChapterNext, Fold, GlobalClickFx });

@@ -171,7 +171,7 @@ const HeroChapter = () => (
             </div>
 
             {/* 6 格統計 — 3 欄 × 2 列 */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 14 }}>
+            <div className="hero-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, marginTop: 14 }}>
               {[
                 { num: "10", unit: "位", label: "業界派老師", to: "#faculty", color: "var(--accent-red)" },
                 { num: "12", unit: "間", label: "特色實驗室", to: "#labs", color: "var(--accent-blue)" },
@@ -200,7 +200,7 @@ const HeroChapter = () => (
 
             {/* 工具棧（從 TIER 3 搬過來） */}
             <div style={{ marginTop: 14, padding: "12px 14px", border: "3px solid var(--ink)", background: "rgba(15,13,10,0.06)" }}>
-              <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 16, color: "var(--accent-red)", marginBottom: 8, letterSpacing: "0.02em" }}>
+              <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 16, color: "var(--ink)", marginBottom: 8, letterSpacing: "0.02em" }}>
                 3D / 2D / VR / AR / GAME / COMIC
               </div>
               <div style={{ fontSize: 12, lineHeight: 1.65, color: "var(--ink)" }}>
@@ -212,7 +212,7 @@ const HeroChapter = () => (
                   { tag: "2D / 動畫 / 繪圖", tools: "Live2D · Spine · Clip Studio Paint · Procreate" },
                 ].map((g, i) => (
                   <div key={i} style={{ display: "flex", gap: 8, marginBottom: 2, flexWrap: "wrap" }}>
-                    <span style={{ color: "var(--accent-red)", fontWeight: 900, minWidth: 100, fontSize: 12 }}>● {g.tag}</span>
+                    <span style={{ color: "#a81c2b", fontWeight: 900, minWidth: 100, fontSize: 12 }}>● {g.tag}</span>
                     <span style={{ flex: 1, fontWeight: 600 }}>{g.tools}</span>
                   </div>
                 ))}
@@ -609,8 +609,9 @@ const NewsChapter = () => (
         </div>
 
         {/* TIER 2 / 3 / 4 / 5 — 12 格次要新聞（最近的 12 則，加上頭條共 13 則） */}
+        <Fold id="news" label="看更多消息 ↓">
         {[NEWS_REST.slice(0, 3), NEWS_REST.slice(3, 6), NEWS_REST.slice(6, 9), NEWS_REST.slice(9, 12)].map((row, ri) => (
-          <div key={ri} className="comic-tier tier-1-1-1" style={{ minHeight: 0 }}>
+          <div key={ri} className={"comic-tier tier-1-1-1" + (ri > 0 ? " m-extra" : "")} style={{ minHeight: 0 }}>
             {row.map((n, i) => (
               <Panel
                 key={i}
@@ -646,6 +647,7 @@ const NewsChapter = () => (
             ))}
           </div>
         ))}
+        </Fold>
       </div>
 
       <ChapterNext to="#about" num="03" title="我們在做什麼" currentLabel="P. 002 — 第二話 NEWS" />
@@ -729,7 +731,7 @@ const AboutChapter = () => (
               </div>
             </a>
           </Panel>
-          <div style={{ flex: 0.67, display: "flex", flexDirection: "column", gap: "var(--gutter)" }}>
+          <div className="about-stats" style={{ flex: 0.67, display: "flex", flexDirection: "column", gap: "var(--gutter)" }}>
             <Panel clickable className="bg-halftone-red" variant="red" style={{ padding: 22, position: "relative", flex: 1, overflow: "hidden" }}
               onClick={() => { window.location.hash = "#faculty"; }}>
               <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 64, lineHeight: 1 }}>10</div>

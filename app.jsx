@@ -94,7 +94,7 @@ const App = () => {
   // LOADING 結束後 / 從 detail 切回首頁後，補一次錨點滾動
   // （hash=#join 的初次載入時，章節元素還沒掛 DOM，useHashRoute 那邊 rAF 找不到 → 這裡再滾一次）
   ue(() => {
-    if (bootLoading || isDetail) return;
+    if (bootLoading || isDetail || siteIsRestoring()) return; // 按返回時由 siteRestoreHome 處理
     const hash = window.location.hash;
     if (!hash || hash.startsWith("#/")) return;
     const id = hash.slice(1);

@@ -329,7 +329,7 @@ const LabCard = ({ l, i, photo }) => (
         </div>
       )}
     </div>
-    <div style={{
+    <div className="lab-foot" style={{
       display: "flex", justifyContent: "space-between", alignItems: "center",
       fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", marginTop: 12,
       paddingTop: 8, borderTop: "2px dashed currentColor"
@@ -412,15 +412,17 @@ const LabsChapter = () => {
           </div>
         </div>
 
+        <Fold id="labs" label="看全部 12 間實驗室 ↓">
         {/* TIER 2 — 四格等寬 */}
-        <div className="comic-tier tier-1-1-1-1 tier-mid">
+        <div className="comic-tier tier-1-1-1-1 tier-mid m-extra">
           {LABS.slice(4, 8).map((l, i) => <LabCard key={i + 4} l={l} i={i + 4} photo={photoOf(l.slug)} />)}
         </div>
 
         {/* TIER 3 — 教學環境跨樓層特色教室 */}
-        <div className="comic-tier tier-1-1-1-1 tier-mid">
+        <div className="comic-tier tier-1-1-1-1 tier-mid m-extra">
           {LABS.slice(8, 12).map((l, i) => <LabCard key={i + 8} l={l} i={i + 8} photo={photoOf(l.slug)} />)}
         </div>
+        </Fold>
       </div>
 
       {/* 國際實習側欄 */}
@@ -593,15 +595,17 @@ const WorksChapter = () => (
           </Panel>
         </div>
 
+        <Fold id="works" label="看更多得獎 ↓">
         {/* TIER 2 — 三格戰績 (with images) */}
         <div className="comic-tier tier-1-1-1 tier-mid">
           {WORKS.slice(0, 3).map((w, i) => <WorkCard key={i} w={w} i={i} />)}
         </div>
 
         {/* TIER 3 — 三格戰績 (with images) */}
-        <div className="comic-tier tier-1-1-1 tier-mid">
+        <div className="comic-tier tier-1-1-1 tier-mid m-extra">
           {WORKS.slice(3, 6).map((w, i) => <WorkCard key={i + 3} w={w} i={i + 3} />)}
         </div>
+        </Fold>
 
         {/* TIER 4 — 完整榮譽史入口 */}
         <div className="comic-tier tier-1 tier-short">
@@ -652,13 +656,15 @@ const VideoWall = () => {
           border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)"
         }}>▶ 滑影片模式</a>
       </div>
-      <div style={{
+      <Fold id="videos" label="看全部影片 ↓">
+      <div className="video-wall" style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
         gap: "var(--gutter)"
       }}>
         {videos.map((v, i) => <VideoCard key={v.id} v={v} i={i} />)}
       </div>
+      </Fold>
     </div>
   );
 };
@@ -667,7 +673,7 @@ const VideoCard = ({ v, i }) => {
   // 黃底隔一張交錯（第 2 / 4 / 6…格），其餘輪紅→藍→淺網點 — 與師資卡同一套規律
   const isYellow = i % 2 === 1;
   const bg = isYellow ? "" : ["bg-halftone-red", "bg-halftone-blue", "bg-halftone-light"][Math.floor(i / 2) % 3];
-  const tagColors = { "動畫": "var(--accent-red)", "遊戲": "var(--accent-blue)", "形象片": "var(--accent-yellow)", "教學": "#8b5cf6", "活動": "#16a34a", "課堂作業": "#ec4899", "遊戲評論": "#6b7280" };
+  const tagColors = { "動畫": "var(--accent-red)", "遊戲": "var(--accent-blue)", "形象片": "var(--accent-yellow)", "教學": "#7c3aed", "活動": "#15803d", "課堂作業": "#be185d", "遊戲評論": "#6b7280" };
   return (
     <Panel
       clickable
@@ -709,7 +715,7 @@ const VideoCard = ({ v, i }) => {
           <div style={{
             position: "absolute", top: 8, left: 8,
             fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em",
-            background: tagColors[v.category] || "var(--ink)", color: "#fff",
+            background: tagColors[v.category] || "var(--ink)", color: v.category === "形象片" ? "var(--ink)" : "#fff",
             padding: "2px 8px", border: "2px solid var(--ink)"
           }}>{v.category}</div>
         )}
@@ -756,10 +762,12 @@ const Testimonials = () => {
 // 2026-12-07 加四位（老師回覆的近五年專題優秀畢業生：昕媛、宜慧、嘉萱、舒涵），屆別未提供先不寫；三位就讀研究所，使用者同意新增「升學」分類
 const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", "教育", "升學", "跨域"];
 
+const _alumniView = { cat: "全部", all: false };
 const AlumniNow = () => {
   const list = useDataset ? useDataset("alumni") : null;
-  const [cat, setCat] = React.useState("全部");
-  const [all, setAll] = React.useState(false); // 手機先顯示 6 張，按鈕展開；平板與電腦全部顯示（styles.css）
+  const [cat, setCat] = React.useState(_alumniView.cat);
+  const [all, setAll] = React.useState(_alumniView.all);
+  _alumniView.cat = cat; _alumniView.all = all; // 從詳情頁按返回時維持原樣 // 手機先顯示 6 張，按鈕展開；平板與電腦全部顯示（styles.css）
   if (!list || !list.length) return null;
   const counts = {};
   list.forEach((a) => (a.tags || []).forEach((tg) => { counts[tg] = (counts[tg] || 0) + 1; }));
@@ -952,6 +960,7 @@ const JoinChapter = () => (
               <div className="h-display" style={{ fontSize: 26, marginTop: 6, marginBottom: 16, color: "var(--paper)" }}>
                 簡章下載 · 報名繳費 · 放榜查詢
               </div>
+              <Fold id="links" label="看招聯會與考試中心 ↓">
               <div style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
@@ -972,7 +981,7 @@ const JoinChapter = () => (
                   { l: "統測中心（tcte）", u: "https://www.tcte.edu.tw/", h: "考試" },
                   { l: "學測中心（ceec）", u: "https://www.ceec.edu.tw/", h: "考試" },
                 ].map((x, i) => (
-                  <a key={i} href={x.u} target="_blank" rel="noopener noreferrer" style={{
+                  <a key={i} className={i > 5 ? "m-extra" : undefined} href={x.u} target="_blank" rel="noopener noreferrer" style={{
                     background: "var(--paper)", color: "var(--ink)",
                     padding: "10px 12px", textDecoration: "none",
                     fontFamily: "'Noto Sans TC',sans-serif", fontWeight: 800,
@@ -992,6 +1001,7 @@ const JoinChapter = () => (
                   </a>
                 ))}
               </div>
+              </Fold>
               <div style={{ fontSize: 11, color: "var(--paper)", opacity: 0.72, marginTop: 14, lineHeight: 1.7 }}>
                 📞 樹德招生諮詢：07-6158000　動遊系系辦：#6102（rita@stu.edu.tw）　主任：#6100（treefar@stu.edu.tw）
               </div>

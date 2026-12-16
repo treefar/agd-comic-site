@@ -6,12 +6,50 @@ const siteHeaderOffset = () => Math.ceil(document.querySelector('.topnav')?.getB
 
 // Hash router — listen to window.location.hash, parse "#/type/slug"
 // When hash is plain anchor (#about, #join...) we make sure to scroll to it AFTER React renders the homepage
+// 首頁 → 詳情頁 → 按瀏覽器「返回」：回到離開時的位置，不跳到網址裡的 #章節。
+// 點頁面上的連結（例如選單、回首頁）不算返回，照原本的錨點捲動。
+const _homeReturn = { y: null, hash: "", restoring: false, linkAt: 0 };
+const siteIsRestoring = () => _homeReturn.restoring;
+const siteRestoreHome = () => {
+  _homeReturn.restoring = true;
+  const y = _homeReturn.y; _homeReturn.y = null;
+  let timers = [];
+  const stop = () => {
+    timers.forEach(clearTimeout); timers = []; _homeReturn.restoring = false;
+    ["touchstart", "wheel", "keydown", "mousedown"].forEach(n => window.removeEventListener(n, stop));
+  };
+  ["touchstart", "wheel", "keydown", "mousedown"].forEach(n => window.addEventListener(n, stop, { passive: true }));
+  // 資料與圖片陸續補齊會改變頁高，所以校正幾次；讀者一碰畫面就停手
+  timers = [0, 60, 200, 500, 1000, 1800].map(ms => setTimeout(() => {
+    if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo({ top: y, behavior: "instant" });
+  }, ms));
+  timers.push(setTimeout(stop, 1900));
+};
 const useHashRoute = () => {
   const [hash, setHash] = React.useState(window.location.hash);
   React.useEffect(() => {
-    const onChange = () => setHash(window.location.hash);
+    let prev = window.location.hash, lastY = window.pageYOffset;
+    const isDetail = (h) => h.startsWith("#/");
+    const onScroll = () => { if (!isDetail(window.location.hash)) lastY = window.pageYOffset; };
+    const onLink = (e) => { if (e.target.closest && e.target.closest("a[href^='#']")) _homeReturn.linkAt = Date.now(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("click", onLink, true);
+    const onChange = () => {
+      const next = window.location.hash;
+      if (!isDetail(prev) && isDetail(next)) { _homeReturn.y = lastY; _homeReturn.hash = prev; }
+      else if (isDetail(prev) && !isDetail(next) && _homeReturn.y !== null) {
+        if (next === _homeReturn.hash && Date.now() - _homeReturn.linkAt > 400) siteRestoreHome();
+        else _homeReturn.y = null;
+      }
+      prev = next;
+      setHash(next);
+    };
     window.addEventListener("hashchange", onChange);
-    return () => window.removeEventListener("hashchange", onChange);
+    return () => {
+      window.removeEventListener("hashchange", onChange);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onLink, true);
+    };
   }, []);
   // Parse "#/type/slug" or "#/type/slug/extra"
   const m = hash.match(/^#\/([a-z]+)\/([^\/]+)/);
@@ -21,7 +59,7 @@ const useHashRoute = () => {
   // Side effect: if hash is plain anchor (#about / #join etc.), scroll to it after React commits.
   // 用 window.scrollTo (behavior:instant) — scrollIntoView 在某些 sandbox 環境會被 CSS smooth 卡住
   React.useEffect(() => {
-    if (!hash || hash.startsWith("#/")) return;
+    if (!hash || hash.startsWith("#/") || siteIsRestoring()) return;
     const id = hash.slice(1);
     if (!id) return;
     const tryScroll = () => {
@@ -80,7 +118,7 @@ const DetailHeader = ({ tag, title, sub }) => (
 // Generic back-to-home link
 const BackBar = ({ label = "回首頁" }) => (
   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 0", borderBottom: "3px dashed var(--ink)", marginBottom: 24, fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
-    <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>← {label}</a>
+    <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>← {label}</a>
     <span style={{ opacity: 0.5 }}>樹德動遊系 — DETAIL CHAPTER</span>
   </div>
 );
@@ -343,7 +381,7 @@ const NewsDetail = ({ slug }) => {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
           <a href="#news" style={{ color: "var(--ink)", textDecoration: "none" }}>← 看其他更新</a>
           <span style={{ opacity: 0.5 }}>P. {post.id}</span>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -527,7 +565,7 @@ const FacultyDetail = ({ slug }) => {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
           <a href="#faculty" style={{ color: "var(--ink)", textDecoration: "none" }}>← 看其他老師</a>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -692,7 +730,7 @@ const LabDetail = ({ slug }) => {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
           <a href="#labs" style={{ color: "var(--ink)", textDecoration: "none" }}>← 看實驗室總覽</a>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -781,7 +819,7 @@ const WorksDetail = ({ slug }) => {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
           <a href="#works" style={{ color: "var(--ink)", textDecoration: "none" }}>← 看其他戰績</a>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -951,7 +989,7 @@ const AdmissionDetail = ({ slug }) => {
             <div className="comic-tier tier-1 tier-mid">
               <Panel variant="red" style={{ padding: 28, position: "relative" }}>
                 <SFX color="yellow" rotate={-8} size={42} style={{ position: "absolute", top: 14, right: 22 }}>注意！</SFX>
-                <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 13, letterSpacing: "0.12em", marginBottom: 6, color: "var(--accent-yellow)" }}>
+                <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 13, letterSpacing: "0.12em", marginBottom: 6, color: "#fff" }}>
                   ⚠️ KEY NOTES · 重要提醒
                 </div>
                 <div className="h-display" style={{ fontSize: 24, marginBottom: 16, color: "#fff" }}>
@@ -1044,7 +1082,7 @@ const AdmissionDetail = ({ slug }) => {
                 {[a.contact.advisor, a.contact.assistant].filter(Boolean).map((p, idx) => (
                   <Panel key={idx} variant={idx === 0 ? "red" : "inkbg"} style={{ padding: 24, position: "relative" }}>
                     <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 12, letterSpacing: "0.1em",
-                      color: idx === 0 ? "var(--accent-yellow)" : "var(--accent-yellow)", marginBottom: 8 }}>
+                      color: idx === 0 ? "#fff" : "var(--accent-yellow)", marginBottom: 8 }}>
                       {idx === 0 ? "★ HEAD · 系主任" : "✉ STAFF · 系助理"}
                     </div>
                     <div style={{ fontFamily: "'Noto Sans TC',sans-serif", fontWeight: 900, fontSize: 24,
@@ -1057,7 +1095,7 @@ const AdmissionDetail = ({ slug }) => {
                     </div>
                     <div style={{ fontSize: 14, lineHeight: 2,
                       color: idx === 0 ? "#fff" : "var(--paper)" }}>
-                      <div>📧 <a href={`mailto:${p.email}?subject=動遊系一日參訪預約`} style={{ color: idx === 0 ? "var(--accent-yellow)" : "var(--accent-yellow)", textDecoration: "underline" }}>{p.email}</a></div>
+                      <div>📧 <a href={`mailto:${p.email}?subject=動遊系一日參訪預約`} style={{ color: idx === 0 ? "#fff" : "var(--accent-yellow)", textDecoration: "underline" }}>{p.email}</a></div>
                       <div>☎ {a.contact.phone} <span style={{ opacity: 0.7 }}>分機</span> #{p.ext}</div>
                     </div>
                   </Panel>
@@ -1117,8 +1155,8 @@ const AdmissionDetail = ({ slug }) => {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
-          <a href="#join" style={{ color: "var(--ink)", textDecoration: "none" }}>← 看其他招生管道</a>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#join" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>← 看其他招生管道</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -1230,7 +1268,7 @@ const StatsDetail = ({ slug }) => {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
           <a href="#works" style={{ color: "var(--ink)", textDecoration: "none" }}>← 回 BOSS BATTLE</a>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -1334,7 +1372,7 @@ const VideoDetail = ({ slug }) => {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
           <a href="#works" style={{ color: "var(--ink)", textDecoration: "none" }}>← 回成果作品</a>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
     </section>
@@ -2321,7 +2359,7 @@ const PreviewWorksLink = () => {
 const PvSection = ({ num, title, children, variant, className }) => (
   <div className="comic-tier tier-1">
     <Panel variant={variant || ""} className={className || ""} style={{ padding: 24 }}>
-      <PvLabel color={variant === "inkbg" ? "var(--accent-yellow)" : "var(--accent-red)"}>PART {num}</PvLabel>
+      <PvLabel color={variant === "inkbg" ? "var(--accent-yellow)" : variant === "yellow" ? "#a81c2b" : "var(--accent-red)"}>PART {num}</PvLabel>
       <div className="h-display" style={{ fontSize: "clamp(24px, 3.2vw, 34px)", lineHeight: 1.2, marginBottom: 12, color: variant === "inkbg" ? "var(--paper)" : undefined }}>{title}</div>
       {children}
     </Panel>
@@ -2624,7 +2662,7 @@ const CampusDetail = ({ slug }) => {
           })}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, padding: "20px 4px 12px", borderTop: "3px dashed var(--ink)", fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14, flexWrap: "wrap", gap: 10 }}>
-          <a href="#" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
+          <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>回首頁 →</a>
         </div>
       </div>
       {current && <CampusLightbox event={current} index={open.index} setIndex={(f) => setOpen((o) => o && { ...o, index: typeof f === "function" ? f(o.index) : f })} onClose={close} />}
