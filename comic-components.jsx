@@ -494,6 +494,7 @@ const TopNav = () => {
         <a className="nav-mobile-only" href={LINE_URL} target="_blank" rel="noopener" style={{ color: "#06C755", fontWeight: 900 }}>LINE 聯絡系主任</a>
       </nav>
       {/* 手機／平板使用展開選單；桌面完整導覽另排一列（CSS 控制） */}
+      <a className="nav-join-mini" href="#join" onClick={closeOnNav}>招生</a>
       <button
         className="hamburger"
         aria-label={open ? "關閉選單" : "開啟選單"}

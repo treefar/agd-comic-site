@@ -443,11 +443,11 @@ const NEWS = [
 
 // 2026 競賽佳績榜 7 部入圍作品（首頁縮圖用 — 點擊跳到 NEWS[0] 詳情頁）
 const AWARDS_WORKS = [
-  { rank: "01", title: "癒光之音：悅曲", cat: "遊戲", img: "images/news/2026-awards/healing-light.jpg", grand: true },
+  { rank: "01", title: "癒光之音：悅曲", cat: "遊戲", img: "images/web/healing-light.webp", grand: true },
   { rank: "02", title: "競箱團",        cat: "動畫", img: "images/news/2026-awards/jingxiangtuan.jpg" },
-  { rank: "03", title: "葛柏 TV 秀",    cat: "遊戲", img: "images/news/2026-awards/garble-tv.jpg" },
+  { rank: "03", title: "葛柏 TV 秀",    cat: "遊戲", img: "images/web/garble-tv.webp" },
   { rank: "04", title: "Dear, All Robots", cat: "動畫", img: "images/news/2026-awards/dear-all-robots.jpg" },
-  { rank: "05", title: "喀嚓",          cat: "遊戲", img: "images/news/2026-awards/kacha.jpg" },
+  { rank: "05", title: "喀嚓",          cat: "遊戲", img: "images/web/kacha.webp" },
   { rank: "06", title: "今食堂",        cat: "遊戲", img: "images/news/2026-awards/today-restaurant.jpg" },
   { rank: "07", title: "冤枉汪",        cat: "動畫", img: "images/news/2026-awards/yuan-wang-wang.jpg" },
 ];
@@ -766,23 +766,48 @@ const AboutChapter = () => (
             <div id="can-draw" style={{ scrollMarginTop: 90 }}>
               <div style={{ fontSize: 16, fontWeight: 900 }}>不太會畫畫，可以念動遊系嗎？</div>
               <h3 className="h-display" style={{ fontSize: "clamp(26px, 4vw, 42px)", lineHeight: 1.2, margin: "6px 0 12px" }}>可以。會畫畫是加分，不是門票。</h3>
-              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: 0, maxWidth: 860 }}>一款遊戲要有人想玩法、寫程式、建 3D 模型、做特效，也要有人一遍一遍測試，把問題找出來。這些工作靠的是想法、邏輯、耐心和觀察力，跟素描好不好不能畫上等號。</p>
+              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: "0", maxWidth: 900 }}>動遊系有動畫、遊戲、跨領域三大方向。做一部動畫、一款遊戲，或一場 VR（虛擬實境）體驗，都要一整組人分工。有人想故事，有人建 3D 模型，有人讓角色動起來，有人寫程式，也有人剪接、做聲音。</p>
+              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: "8px 0 0", maxWidth: 900 }}>畫畫是其中一種專長。其他工作靠的是想法、邏輯、耐心和觀察力，跟素描好不好不能畫上等號。</p>
               <div className="draw-jobs">
                 {[
-                  ["遊戲企劃", "想規則、關卡和劇情，把點子講清楚"],
-                  ["遊戲程式", "讓角色會跑會跳，靠的是邏輯"],
-                  ["3D 建模", "用軟體把形狀做出來，像捏黏土"],
-                  ["動作與特效", "動作捕捉、爆炸、魔法，讓畫面有力量"],
-                  ["遊戲測試", "細心找出問題，說清楚怎麼發生的"],
-                  ["剪輯與音效", "抓節奏、配聲音，把故事說順"],
-                ].map(([name, desc]) => (
-                  <div key={name} style={{ background: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px" }}>
-                    <div style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.35 }}>{name}</div>
-                    <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.6, marginTop: 2 }}>{desc}</div>
+                  { name: "動畫", bg: "var(--accent-red)", fg: "#fff", rows: [
+                    ["2D 動畫", "角色設計、分鏡、手繪動畫，喜歡畫的人在這裡發揮"],
+                    ["3D 動畫", "用電腦建模型、貼材質、讓角色動起來，像捏數位黏土"],
+                    ["動作捕捉與虛擬製片", "真人做動作，電腦角色跟著動；在攝影棚裡即時拍出虛擬場景"],
+                    ["停格動畫", "做偶、搭場景，一格一格拍，適合手作派"],
+                    ["剪輯與後製合成", "剪接、特效、把實拍和動畫合在一起"],
+                  ] },
+                  { name: "遊戲", bg: "var(--accent-blue)", fg: "#fff", rows: [
+                    ["遊戲企劃", "想玩法、關卡和劇情，把點子講清楚"],
+                    ["遊戲程式", "用遊戲引擎（做遊戲的軟體）讓角色會跑會跳"],
+                    ["遊戲美術與介面", "3D 場景、道具，還有好懂好按的畫面"],
+                    ["遊戲特效", "爆炸、魔法、光影，讓畫面有力量"],
+                    ["遊戲測試", "細心找出問題，說清楚怎麼發生的"],
+                  ] },
+                  { name: "跨領域", bg: "var(--ink)", fg: "var(--accent-yellow)", rows: [
+                    ["VR／AR 與體感互動", "戴上頭盔走進場景，用身體動作來玩"],
+                    ["影音與聲音製作", "錄音、配樂、音效、節目拍攝"],
+                    ["角色商品與 3D 列印", "把電腦裡的角色變成公仔和周邊"],
+                    ["展覽與策展", "規劃動線和內容，把作品介紹給大家"],
+                    ["電競與運動科技", "賽事企劃、實況轉播、數位運動體驗"],
+                  ] },
+                ].map((g) => (
+                  <div key={g.name} style={{ background: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)" }}>
+                    <div className="h-display" style={{ background: g.bg, color: g.fg, fontSize: 22, lineHeight: 1.3, padding: "8px 14px", borderBottom: "3px solid var(--ink)" }}>{g.name}</div>
+                    <ul style={{ listStyle: "none", margin: 0, padding: "4px 14px 8px" }}>
+                      {g.rows.map(([name, desc], i) => (
+                        <li key={name} style={{ padding: "8px 0", borderTop: i ? "2px dashed rgba(15,13,10,0.25)" : "none" }}>
+                          <div style={{ fontSize: 16, fontWeight: 900, lineHeight: 1.4 }}>{name}</div>
+                          <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.6 }}>{desc}</div>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: 0, maxWidth: 860 }}>喜歡畫的人，可以往角色、場景、分鏡發展。不靠手繪的人，路一樣很寬。入學後有動畫、遊戲、美術、跨域四個方向，你可以邊學邊找到自己的位置。</p>
+              <h4 className="h-display" style={{ fontSize: 24, lineHeight: 1.3, margin: "0 0 6px" }}>出路不只一條</h4>
+              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: "0", maxWidth: 900 }}>這些技術，動畫公司和遊戲公司用得到，影視、廣告、設計、展覽、教育也用得到。系上的學長姐，有人做遊戲企劃、3D 動畫師、特效師，也有人在影像公司當導演、在學校教動畫，或自己創業。</p>
+              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: "8px 0 0", maxWidth: 900 }}>入學後每個方向都會先碰到，再慢慢找到自己想深入的。新工具也會跟著教，包含 AI 輔助工具。</p>
               <div style={{ background: "var(--ink)", color: "var(--paper)", padding: "12px 14px", marginTop: 16 }}>
                 <div style={{ fontSize: 16, fontWeight: 900, color: "var(--accent-yellow)" }}>入學要考畫畫嗎？</div>
                 <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.75, marginTop: 4 }}>特殊選才、甄選入學、技優甄審看書面資料，科技繁星看在校成績，登記分發看統測。這五個管道都沒有現場畫畫的考試。</div>
@@ -790,6 +815,7 @@ const AboutChapter = () => (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
                 <a href="#/guide/start" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "var(--accent-red)", color: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>3 題找出適合你的管道 →</a>
                 <a href="#/curriculum/map" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "#fff", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>看四年上什麼課 →</a>
+                <a href="#alumni" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "#fff", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>看學長姐在做什麼 →</a>
               </div>
             </div>
           </Panel>

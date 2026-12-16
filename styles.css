@@ -1441,7 +1441,7 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 /* 2026-12-16 招生季：手機與平板選單好按（每列至少 44px、太長可捲動）、小字至少 13px、校友先顯示 6 張 */
 .alumni-more-btn{display:none;}
 @media(max-width:1180px){
- .topnav nav{gap:2px!important;max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;}
+ .topnav nav{gap:2px!important;max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;}
  .topnav nav a{display:flex;align-items:center;min-height:44px;padding:0!important;}
  .hamburger{min-width:44px;min-height:44px;}
  .foot .grid a{display:flex;align-items:center;min-height:40px;font-size:15px;}
@@ -1456,5 +1456,13 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 @media(min-width:761px){#join .tier-2-1 > div{flex:1 1 0;min-width:0;}}
 @media(max-width:1180px){.topnav nav .nav-divider{display:none!important;}}
 .draw-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0;}
-@media(max-width:900px){.draw-jobs{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media(max-width:600px){.draw-jobs{grid-template-columns:1fr;}}
+@media(max-width:860px){.draw-jobs{grid-template-columns:1fr;}}
+/* 2026-12-16 手機頂端固定一顆招生鈕（縮掉副標騰出位置）、課程表左右滑提示 */
+.topnav>a.nav-join-mini{display:none;}
+.curriculum-hint{display:none;}
+@media(max-width:1100px){.curriculum-hint{display:block;margin:10px 0 6px;font-size:14px;font-weight:900;text-align:center;}}
+@media(max-width:760px){
+ .topnav>a.nav-join-mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-left:auto;padding:0 12px;background:var(--accent-red);color:#fff;border:3px solid var(--paper);font:900 15px 'Noto Sans TC',sans-serif;text-decoration:none;}
+ .topnav .brand{min-width:0;flex-shrink:1!important;}
+ .topnav .brand>div>span:nth-child(2){display:none;}
+}

@@ -859,7 +859,7 @@ const JoinChapter = () => (
               {/* 馬上可以做的事 */}
               <div className="join-now-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, maxWidth: 460 }}>
                 <a href="#/guide/start" style={{ flex: "1 1 180px", textAlign: "center", textDecoration: "none", background: "var(--paper)", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px", fontWeight: 900, fontSize: 15, lineHeight: 1.3 }}>3 題找出入學管道 →</a>
-                <a href={LINE_URL} target="_blank" rel="noopener" style={{ flex: "1 1 180px", textAlign: "center", textDecoration: "none", background: "#06C755", color: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px", fontWeight: 900, fontSize: 15, lineHeight: 1.3 }}>LINE 聯絡系主任</a>
+                <a href={LINE_URL} target="_blank" rel="noopener" style={{ flex: "1 1 180px", textAlign: "center", textDecoration: "none", background: "#06C755", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px", fontWeight: 900, fontSize: 15, lineHeight: 1.3 }}>LINE 聯絡系主任</a>
               </div>
             </div>
           </Panel>

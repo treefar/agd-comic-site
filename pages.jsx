@@ -1669,6 +1669,7 @@ const CurriculumDetail = () => {
           </div>
 
           {/* 課程矩陣 */}
+          <div className="curriculum-hint">← 左右滑動，看完四年課程 →</div>
           <div className="curriculum-scroll">
             <div className="curriculum-grid">
               {/* 學期標頭 */}
@@ -2121,7 +2122,7 @@ const GuideDetail = () => {
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <a href="#/quiz/start" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>去測驗 →</a>
                 <button onClick={restart} style={PV_BTN}>重新選一次</button>
-                <a href={LINE_URL} target="_blank" rel="noopener" style={{ ...PV_BTN, background: "#06C755", color: "#fff" }}>LINE 聯絡系主任</a>
+                <a href={LINE_URL} target="_blank" rel="noopener" style={{ ...PV_BTN, background: "#06C755", color: "var(--ink)" }}>LINE 聯絡系主任</a>
               </div>
             </Panel>
           </div>
@@ -2449,7 +2450,7 @@ const ParentsGuide = () => {
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
                 <a href={mapUrl} target="_blank" rel="noopener" style={PV_BTN}>在 Google 地圖開啟 →</a>
                 <a href="#/admission/visit" style={{ ...PV_BTN, background: "var(--accent-red)", color: "#fff" }}>預約一日參訪 →</a>
-                <a href={LINE_URL} target="_blank" rel="noopener" style={{ ...PV_BTN, background: "#06C755", color: "#fff" }}>LINE 聯絡系主任</a>
+                <a href={LINE_URL} target="_blank" rel="noopener" style={{ ...PV_BTN, background: "#06C755", color: "var(--ink)" }}>LINE 聯絡系主任</a>
               </div>
             </div>}
           </PvSection>
@@ -2484,7 +2485,7 @@ const FloatingCTA = () => {
       {preview && <a href="#/guide/start" style={{ ...btn, background: "var(--accent-blue)", color: "#fff" }}>我適合哪個管道</a>}
       {preview && <a href="#/parents/guide" style={{ ...btn, background: "var(--paper)", color: "var(--ink)" }}>家長看這裡</a>}
       {quizOn && <a href="#/quiz/start" style={{ ...btn, background: "var(--accent-yellow)", color: "var(--ink)" }}>測驗：你是哪一派？</a>}
-      <a href={LINE_URL} target="_blank" rel="noopener" style={{ ...btn, background: "#06C755", color: "#fff" }}>LINE 聯絡系主任</a>
+      <a href={LINE_URL} target="_blank" rel="noopener" style={{ ...btn, background: "#06C755", color: "var(--ink)" }}>LINE 聯絡系主任</a>
     </div>
   );
 };
