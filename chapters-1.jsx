@@ -131,6 +131,29 @@ const HeroChapter = () => (
           </Panel>
         </div>
 
+        {/* 2026-12-16：高中生最常問的四件事放在首屏下面 */}
+        <div className="comic-tier tier-1" style={{ minHeight: 0 }}>
+          <Panel style={{ padding: 16 }}>
+            <div data-quick-answers="true">
+              <div className="h-display" style={{ fontSize: "clamp(20px, 2.6vw, 28px)", lineHeight: 1.25, marginBottom: 12 }}>想來念動遊系？先看這裡</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 148px), 1fr))", gap: 10 }}>
+                {[
+                  { q: "怎麼報名？", s: "六個管道和日期", to: "#join", bg: "var(--accent-red)", c: "#fff" },
+                  { q: "不太會畫，可以念嗎？", s: "可以，看看為什麼", to: "#can-draw", bg: "var(--accent-yellow)", c: "var(--ink)" },
+                  { q: "畢業做什麼工作？", s: "看學長姐的職務", to: "#alumni", bg: "var(--accent-blue)", c: "#fff" },
+                  { q: "想來看看？", s: "每週六可以預約", to: "#/admission/visit", bg: "#fff", c: "var(--ink)" },
+                ].map((x) => (
+                  <a key={x.to} href={x.to} style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 4, minHeight: 78, padding: "10px 12px", textDecoration: "none", background: x.bg, color: x.c, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", fontFamily: "'Noto Sans TC',sans-serif" }}>
+                    <span style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.3 }}>{x.q}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>{x.s}</span>
+                  </a>
+                ))}
+              </div>
+              <a href="#/parents/guide" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 8, color: "var(--ink)", fontWeight: 900, fontSize: 15 }}>家長看這裡：學費、住宿、就業</a>
+            </div>
+          </Panel>
+        </div>
+
         {/* TIER 2 — 方案 C：左寬 stats 主體（含工具棧）+ 右側海報 sidebar 等高拉長 */}
         <div className="comic-tier">
           {/* LEFT — stats 主體（3 欄 6 格） */}
@@ -153,7 +176,7 @@ const HeroChapter = () => (
                 { num: "10", unit: "位", label: "業界派老師", to: "#faculty", color: "var(--accent-red)" },
                 { num: "12", unit: "間", label: "特色實驗室", to: "#labs", color: "var(--accent-blue)" },
                 { num: "811", unit: "張", label: "5 年取得證照", to: "#/stats/certifications", color: "var(--accent-red)" },
-                { num: "120+", unit: "件", label: "歷屆得獎", to: "#/stats/awards", color: "var(--ink)" },
+                { num: "129", unit: "件", label: "6 學年得獎", to: "#/stats/awards", color: "var(--ink)" },
                 { num: "9", unit: "屆", label: "日本實習", to: "#/stats/international", color: "var(--accent-blue)" },
                 { num: "94%", unit: "", label: "畢業就業比", to: "#/stats/employment", color: "var(--ink)" },
               ].map((s, i) => (
@@ -292,8 +315,8 @@ const HeroChapter = () => (
 const NEWS = [
   {
     id: 7962, date: "2026.12.05", tag: "榮譽", color: "wine", num: "00",
-    title: "校友近況｜出書、上架 Steam、投入遊戲特效：四位學長姐的畢業之後",
-    excerpt: "宇倫學長出版速寫集《目下人生》，珮慈學姐所在的杯狗遊戲推出 Steam 遊戲《紅眼露比》，捷婷學姐任職博敦電子特效合成專員，宥彰學長進入尊博科技。",
+    title: "校友近況｜出書、做獨立遊戲、投入遊戲特效：四位學長姐的畢業之後",
+    excerpt: "宇倫學長出版速寫集《目下人生》，珮慈學姐加入獨立遊戲公司的開發團隊，捷婷學姐在遊戲公司擔任特效師，宥彰學長進入遊戲公司任職。",
     link: "#/news/2026-12-05-alumni-updates"
   },
   {
@@ -730,11 +753,46 @@ const AboutChapter = () => (
             </Panel>
             <Panel clickable className="bg-halftone-blue" style={{ padding: 22, position: "relative", flex: 1 }}
               onClick={() => { window.location.hash = "#/stats/awards"; }}>
-              <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 56, color: "var(--accent-red)", lineHeight: 1 }}>120+</div>
+              <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 56, color: "var(--accent-red)", lineHeight: 1 }}>129</div>
               <div style={{ fontSize: 13, fontWeight: 800, marginTop: 4 }}>件學生競賽得獎<br/>6 學年累積</div>
               <div style={{ position: "absolute", bottom: 8, right: 14, fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em" }}>詳情 →</div>
             </Panel>
           </div>
+        </div>
+
+        {/* 2026-12-16 使用者於對話指示：回答「不會畫畫能不能念」 */}
+        <div className="comic-tier tier-1" style={{ minHeight: 0 }}>
+          <Panel variant="yellow" style={{ padding: "clamp(16px, 3vw, 28px)" }}>
+            <div id="can-draw" style={{ scrollMarginTop: 90 }}>
+              <div style={{ fontSize: 16, fontWeight: 900 }}>不太會畫畫，可以念動遊系嗎？</div>
+              <h3 className="h-display" style={{ fontSize: "clamp(26px, 4vw, 42px)", lineHeight: 1.2, margin: "6px 0 12px" }}>可以。會畫畫是加分，不是門票。</h3>
+              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: 0, maxWidth: 860 }}>一款遊戲要有人想玩法、寫程式、建 3D 模型、做特效，也要有人一遍一遍測試，把問題找出來。這些工作靠的是想法、邏輯、耐心和觀察力，跟素描好不好不能畫上等號。</p>
+              <div className="draw-jobs">
+                {[
+                  ["遊戲企劃", "想規則、關卡和劇情，把點子講清楚"],
+                  ["遊戲程式", "讓角色會跑會跳，靠的是邏輯"],
+                  ["3D 建模", "用軟體把形狀做出來，像捏黏土"],
+                  ["動作與特效", "動作捕捉、爆炸、魔法，讓畫面有力量"],
+                  ["遊戲測試", "細心找出問題，說清楚怎麼發生的"],
+                  ["剪輯與音效", "抓節奏、配聲音，把故事說順"],
+                ].map(([name, desc]) => (
+                  <div key={name} style={{ background: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px" }}>
+                    <div style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.35 }}>{name}</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.6, marginTop: 2 }}>{desc}</div>
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.85, margin: 0, maxWidth: 860 }}>喜歡畫的人，可以往角色、場景、分鏡發展。不靠手繪的人，路一樣很寬。入學後有動畫、遊戲、美術、跨域四個方向，你可以邊學邊找到自己的位置。</p>
+              <div style={{ background: "var(--ink)", color: "var(--paper)", padding: "12px 14px", marginTop: 16 }}>
+                <div style={{ fontSize: 16, fontWeight: 900, color: "var(--accent-yellow)" }}>入學要考畫畫嗎？</div>
+                <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.75, marginTop: 4 }}>特殊選才、甄選入學、技優甄審看書面資料，科技繁星看在校成績，登記分發看統測。這五個管道都沒有現場畫畫的考試。</div>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+                <a href="#/guide/start" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "var(--accent-red)", color: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>3 題找出適合你的管道 →</a>
+                <a href="#/curriculum/map" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "#fff", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>看四年上什麼課 →</a>
+              </div>
+            </div>
+          </Panel>
         </div>
 
         {/* TIER 2 — 三大主軸 */}

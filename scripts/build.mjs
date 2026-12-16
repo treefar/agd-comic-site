@@ -119,10 +119,10 @@ const NORMALIZE = !process.argv.includes("--no-style-normalize");
 html = html.replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>` + (NORMALIZE ? `\n${STYLE_NORMALIZER}` : ""));
 fs.writeFileSync(path.join(DIST, "index.html"), html, "utf8");
 
-// 4) 複製靜態資源：根目錄下 EXCLUDE 以外的全部（目前是 styles.css、data/、images/、.nojekyll；日後新增的資源資料夾自動帶上）
+// 4) 複製靜態資源：根目錄下 EXCLUDE 以外的全部（目前是 styles.css、data/、images/、share/（測驗分享頁）、.nojekyll；日後新增的資源資料夾自動帶上）
 for (const name of fs.readdirSync(ROOT)) {
   if (EXCLUDE.has(name)) continue;
-  if (!["data", "images", "styles.css", "student-guide.css", "faculty-portrait.css", "holiday-home.css", "student-work-draw.css", ".nojekyll"].includes(name)) continue;
+  if (!["data", "images", "share", "styles.css", "student-guide.css", "faculty-portrait.css", "holiday-home.css", "student-work-draw.css", ".nojekyll"].includes(name)) continue;
   fs.cpSync(path.join(ROOT, name), path.join(DIST, name), { recursive: true });
 }
 // 5) 公開版資料過濾（只改 dist/ 副本，原始資料不動）：拿掉內部查證欄位與翻譯工作標記 [CHECK]

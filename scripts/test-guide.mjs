@@ -28,11 +28,11 @@ const fails = [];
 const cases = [
   [['hs', 'none', 'gsat'], ['day-independent']],
   [['hs', 'none', 'portfolio'], ['day-independent']],
-  [['hs', 'cert', 'tcte'], ['joint']],
-  [['hs', 'award', 'school'], ['day-independent']],
+  [['hs', 'cert', 'tcte'], ['tech-elite', 'joint']],
+  [['hs', 'award', 'school'], ['tech-elite', 'day-independent']],
   [['voc', 'none', 'tcte'], ['selection', 'joint']],
   [['voc', 'none', 'portfolio'], ['selection']],
-  [['voc', 'cert', 'school'], ['tech-star', 'selection']],
+  [['voc', 'cert', 'school'], ['tech-elite', 'tech-star']],
   [['voc', 'award', 'tcte'], ['tech-elite', 'selection']],
   [['voc', 'award', 'school'], ['tech-elite', 'tech-star']],
   [['voc', 'none', 'gsat'], ['selection', 'joint']],
@@ -62,13 +62,19 @@ for (const s of ['hs', 'voc', 'work']) for (const w of ['award', 'cert', 'none']
   }
 }
 
-// 3) 116 學年度時程尚未公告：資料裡不可有 timeline／schedule_short（參訪的「全年｜每週六」除外），也不可殘留 115 的日期
-for (const a of admission) {
-  if (a.timeline) fails.push(`${a.slug} 不該有 timeline（116 時程未公告）`);
-  if (a.schedule_short && a.slug !== 'visit') fails.push(`${a.slug} 不該有 schedule_short（116 時程未公告）`);
-  if (guideNextDate(a.timeline, new Date(2026, 10, 19))) fails.push(`${a.slug} 沒有時程卻算出倒數`);
+// 3) 116 學年度簡章已公告（2026-12-16）：五個聯招管道都要有時程、日期照先後排；單招與進修部簡章未公告，不可有時程
+for (const slug of ['special-selection', 'selection', 'tech-star', 'tech-elite', 'joint']) {
+  const a = bySlug[slug];
+  if (!a.timeline || !a.timeline.length) { fails.push(`${slug} 缺 timeline`); continue; }
+  if (!a.schedule_short && slug !== 'special-selection') fails.push(`${slug} 缺 schedule_short`);
+  let prev = '';
+  for (const x of a.timeline) {
+    const m = /^(202[67]\/\d\d\/\d\d)/.exec(x.date);
+    if (!m || !x.label) fails.push(`${slug} 日期格式錯：${x.date}`);
+    else { if (m[1] < prev) fails.push(`${slug} 日期順序錯：${x.date}`); prev = m[1]; }
+  }
 }
-if (/20\d\d\/\d\d/.test(JSON.stringify(admission))) fails.push('admission.json 還有 yyyy/mm 日期');
+for (const slug of ['day-independent', 'evening']) if (bySlug[slug].timeline) fails.push(`${slug} 簡章未公告，不該有 timeline`);
 if (guideNextDate(undefined, new Date()) !== null) fails.push('沒有 timeline 時 guideNextDate 應回傳 null');
 // guideNextDate 本身：用自製時程確認只挑未來最近的完整日期
 const fake = [{ date: '2027/03/19 (五) 10:00', label: '報名' }, { date: '2027/05/25 (二)', label: '放榜' }, { date: '2026/01/02', label: '過去' }];
@@ -79,7 +85,7 @@ if (guideNextDate(fake, new Date(2027, 5, 1))) fails.push('自製時程全部過
 if (guideNextDate([{ date: '2026/09 起', label: 'x' }, { date: '依樹德進修部專區公告', label: 'y' }], new Date(2000, 0, 1))) fails.push('不完整日期被誤判成倒數目標');
 
 // 4) 結果頁必帶的文案
-for (const t of ['116 學年度名額已核定，各管道時程尚未公告', '也做做看：你是哪一派？', '#/quiz/start']) {
+for (const t of ['日期照 116 學年度招生簡章整理', '也做做看：你是哪一派？', '#/quiz/start']) {
   if (!src.includes(t)) fails.push(`pages.jsx 缺少「${t}」`);
 }
 

@@ -811,7 +811,7 @@ const AdmissionDetail = ({ slug }) => {
                 <Bubble variant="bubble--shout" className="bubble--anim-shake" style={{ background: "var(--accent-yellow)", color: "var(--ink)", fontFamily: "'Bowlby One',sans-serif", fontSize: 18, padding: "8px 14px", transform: "rotate(-3deg)" }}>
                   下一話的主角，是你！
                 </Bubble>
-                <div className="h-display h-jojo" style={{ fontSize: "clamp(26px, 3.6vw, 40px)", color: "#fff", marginTop: 16, lineHeight: 0.98 }}>
+                <div className="h-display h-jojo" style={{ fontSize: "clamp(26px, 3.6vw, 40px)", color: "#fff", marginTop: 16, lineHeight: 0.98, display: "block" }}>
                   {a.title}
                 </div>
                 <div style={{ fontSize: 14, color: "#fff", marginTop: 10, fontWeight: 800, opacity: 0.95, lineHeight: 1.6 }}>
@@ -823,10 +823,21 @@ const AdmissionDetail = ({ slug }) => {
                     {a.summary}
                   </div>
                 )}
-                {/* 116 學年度名額已核定、各管道時程尚未公告；參訪全年開放、獎學金（115 學年度起）不加註 */}
+                {a.contact && (
+                  <div data-visit-actions="true" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+                    {[
+                      ["寄信預約", `mailto:${a.contact.assistant.email}?subject=動遊系一日參訪預約`, "var(--accent-yellow)", "var(--ink)"],
+                      ["打給系辦 分機 6102", `tel:+886-7-6158000,${a.contact.assistant.ext}`, "#fff", "var(--ink)"],
+                      ["LINE 聯絡系主任", LINE_URL, "#06C755", "var(--ink)"],
+                    ].map(([label, href, bg, c]) => (
+                      <a key={label} href={href} {...(href === LINE_URL ? { target: "_blank", rel: "noopener" } : {})} style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: bg, color: c, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>{label}</a>
+                    ))}
+                  </div>
+                )}
+                {/* 有時程的管道請以聯合招生簡章為準；單招與進修部簡章未公告；參訪、獎學金不加註 */}
                 {/116/.test(a.year || "") && a.slug !== "visit" && (
                   <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 12, fontWeight: 800, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)", display: "inline-block" }}>
-                    {a.slug === "special-selection" ? "報名與日期以聯合招生簡章為準。" : "116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。"}
+                    {a.timeline ? "報名與日期以聯合招生簡章為準。" : "116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。"}
                   </div>
                 )}
               </div>
@@ -1553,7 +1564,7 @@ const EnglishIntro = () => {
                 <li><b style={{ color: "var(--accent-yellow)" }}>2.</b> Overseas Chinese / Hong Kong / Macau channel — UAC system</li>
                 <li><b style={{ color: "var(--accent-yellow)" }}>3.</b> Exchange semester via partner schools (Nanyang Polytechnic, Singapore, etc.)</li>
               </ol>
-              <a href="https://oia.stu.edu.tw/" target="_blank" rel="noopener" style={{
+              <a href="https://www.oica.stu.edu.tw/" target="_blank" rel="noopener" style={{
                 display: "inline-block", marginTop: 18,
                 background: "var(--accent-yellow)", color: "var(--ink)", padding: "10px 18px",
                 textDecoration: "none", fontFamily: "'Bowlby One',sans-serif",
@@ -2068,7 +2079,7 @@ const GuideDetail = () => {
           <div className="comic-tier tier-1">
             <Panel variant="yellow" style={{ padding: 16 }}>
               <div style={{ fontWeight: 900, fontSize: 15, lineHeight: 1.6 }}>
-                116 學年度名額已核定，各管道時程尚未公告。報名資格與日期以 116 學年度招生簡章為準。
+                日期照 116 學年度招生簡章整理，正式規定以簡章為準。單獨招生和進修部的簡章還沒公告。
               </div>
             </Panel>
           </div>
@@ -2352,7 +2363,7 @@ const ParentsGuide = () => {
           <div className="comic-tier tier-1">
             <Panel variant="yellow" style={{ padding: 18 }}>
               <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.8 }}>
-                家長最常問的五件事：畢業後做什麼、能不能出國實習、有沒有獎學金、設備夠不夠、怎麼聯絡系上。以下數字都來自本系網公開資料，點連結可看完整內容。
+                家長最常問的六件事：畢業後做什麼、能不能出國實習、有沒有獎學金、學費和住宿多少錢、設備夠不夠、怎麼聯絡系上。
               </div>
             </Panel>
           </div>
@@ -2397,7 +2408,29 @@ const ParentsGuide = () => {
             </>}
           </PvSection>
 
-          <PvSection num="04" title={`實驗室與設備 · ${labs.length} 間`} className="bg-halftone-light">
+          <PvSection num="04" title="學雜費與住宿">
+            <dl style={{ margin: 0 }} data-fee-table="true">
+              {[
+                ["每學期學雜費", "53,390 元"],
+                ["大一電腦網路費（每學期）", "1,000 元"],
+                ["學生保險費（每學期）", "846 元"],
+                ["學校宿舍（每學期）", "10,000 到 16,000 元"],
+                ["住宿保證金（每學年）", "3,500 元"],
+              ].map(([k, v]) => (
+                <div key={k} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 16px", padding: "8px 0", borderBottom: "2px dashed var(--ink)", fontSize: 15, lineHeight: 1.5 }}>
+                  <dt style={{ fontWeight: 700 }}>{k}</dt><dd style={{ margin: 0, fontWeight: 900 }}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div style={{ fontSize: 14, lineHeight: 1.7, marginTop: 10 }}>以上是 115 學年度日間部的收費，住宿不含寒暑假和冷氣費。116 學年度以學校公告為準。</div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
+              <a href="https://www.acc.stu.edu.tw/%E5%AD%B8%E8%B2%BB%E8%A8%88%E7%AE%97/%E5%AD%B8%E9%9B%9C%E8%B2%BB%E5%B0%88%E5%8D%80/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>看學校收費標準 →</a>
+              <a href="https://life.sao.stu.edu.tw/%E5%B0%B1%E5%AD%B8%E8%B2%B8%E6%AC%BE/%E5%B0%B1%E5%AD%B8%E8%B2%B8%E6%AC%BE%E7%94%B3%E8%AB%8B%E5%85%AC%E5%91%8A/" target="_blank" rel="noopener" style={PV_BTN}>就學貸款 →</a>
+              <a href="https://life.sao.stu.edu.tw/%E6%95%99%E8%82%B2%E9%83%A8%E5%AD%B8%E9%9B%9C%E8%B2%BB%E6%B8%9B%E5%85%8D/" target="_blank" rel="noopener" style={PV_BTN}>學雜費減免 →</a>
+            </div>
+          </PvSection>
+
+          <PvSection num="05" title={`實驗室與設備 · ${labs.length} 間`} className="bg-halftone-light">
             <div className="pv-grid">
               {labs.map((l) => (
                 <a key={l.slug} href={`#/labs/${l.slug}`} style={{ display: "block", padding: "10px 12px", border: "3px solid var(--ink)", background: "#fff", color: "var(--ink)", textDecoration: "none", boxShadow: "3px 3px 0 var(--ink)" }}>
@@ -2408,7 +2441,7 @@ const ParentsGuide = () => {
             </div>
           </PvSection>
 
-          <PvSection num="05" title="交通與聯絡" variant="yellow">
+          <PvSection num="06" title="交通與聯絡" variant="yellow">
             {c && <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.9 }}>
               <div>地址：{c.address}</div>
               <div>系辦電話：<a href={"tel:" + c.phone.replace(/-/g, "")} style={PV_LINK}>{c.phone}</a> 轉分機 {c.assistant.ext}（{c.assistant.name}，{c.assistant.title}）</div>
@@ -2423,8 +2456,8 @@ const ParentsGuide = () => {
 
           <div className="comic-tier tier-1">
             <Panel variant="inkbg" style={{ padding: 20, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ color: "var(--paper)", fontWeight: 900, fontSize: 17, lineHeight: 1.6 }}>學雜費、住宿與交通車資訊，請以學校官網公告為準</div>
-              <a href="https://www.stu.edu.tw/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>學雜費與宿舍請見學校官網 →</a>
+              <div style={{ color: "var(--paper)", fontWeight: 900, fontSize: 17, lineHeight: 1.6 }}>交通車與宿舍申請，請看學校官網公告</div>
+              <a href="https://www.stu.edu.tw/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>前往學校官網 →</a>
             </Panel>
           </div>
           <div className="comic-tier tier-1">

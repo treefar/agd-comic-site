@@ -1437,3 +1437,24 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 /* 2026-12-06：章節標題改用 h2 後，拿掉瀏覽器預設的上下外距，外觀與原本的 div 相同。
    放檔尾是因為 tests/en-release.test.cjs 鎖住本檔前段的內容指紋，新規則只能加在後面 */
 .chapter-header h2.title { margin: 0; }
+
+/* 2026-12-16 招生季：手機與平板選單好按（每列至少 44px、太長可捲動）、小字至少 13px、校友先顯示 6 張 */
+.alumni-more-btn{display:none;}
+@media(max-width:1180px){
+ .topnav nav{gap:2px!important;max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;}
+ .topnav nav a{display:flex;align-items:center;min-height:44px;padding:0!important;}
+ .hamburger{min-width:44px;min-height:44px;}
+ .foot .grid a{display:flex;align-items:center;min-height:40px;font-size:15px;}
+ #root :is([style*="font-size:9px"],[style*="font-size: 9px"],[style*="font-size:10px"],[style*="font-size: 10px"],[style*="font-size:10.5px"],[style*="font-size: 10.5px"],[style*="font-size:11px"],[style*="font-size: 11px"],[style*="font-size:11.5px"],[style*="font-size: 11.5px"],[style*="font-size:12px"],[style*="font-size: 12px"]){font-size:13px!important;}
+ #alumni button{min-height:44px;}
+}
+@media(max-width:600px){
+ .alumni-more{display:none!important;}
+ .alumni-more-btn{display:block;width:100%;margin-top:14px;min-height:48px;background:var(--accent-red);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:900 16px 'Noto Sans TC',sans-serif;cursor:pointer;}
+}
+/* 2026-12-16 第七話主格固定 2:1，英日文長字不再把左格擠扁；選單分隔線在手機平板收起 */
+@media(min-width:761px){#join .tier-2-1 > div{flex:1 1 0;min-width:0;}}
+@media(max-width:1180px){.topnav nav .nav-divider{display:none!important;}}
+.draw-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0;}
+@media(max-width:900px){.draw-jobs{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.draw-jobs{grid-template-columns:1fr;}}

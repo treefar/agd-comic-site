@@ -551,7 +551,7 @@ const WorksChapter = () => (
               <div style={{ display: "flex", gap: 20, marginTop: 28, flexWrap: "wrap" }}>
                 {[
                   { n: "811", l: "5 年取得證照", sub: "Adobe / Unity / Autodesk", to: "#/stats/certifications" },
-                  { n: "120+", l: "歷屆得獎", sub: "109-114 學年度", to: "#/stats/awards" },
+                  { n: "129", l: "歷屆得獎", sub: "109-114 學年度", to: "#/stats/awards" },
                   { n: "8 + 42", l: "MOU 戰略 + 產學案", sub: "智冠 / HC / 西基…", to: "#/stats/partners" },
                   { n: "94%", l: "平均就業比", sub: "教育部追蹤調查", to: "#/stats/employment" },
                 ].map((s, i) => (
@@ -759,6 +759,7 @@ const ALUMNI_CATS = ["遊戲", "動畫與漫畫", "設計", "創業", "海外", 
 const AlumniNow = () => {
   const list = useDataset ? useDataset("alumni") : null;
   const [cat, setCat] = React.useState("全部");
+  const [all, setAll] = React.useState(false); // 手機先顯示 6 張，按鈕展開；平板與電腦全部顯示（styles.css）
   if (!list || !list.length) return null;
   const counts = {};
   list.forEach((a) => (a.tags || []).forEach((tg) => { counts[tg] = (counts[tg] || 0) + 1; }));
@@ -789,7 +790,7 @@ const AlumniNow = () => {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 14 }}>
           {shown.map((a, i) => (
-            <div key={a.slug} data-alumni={a.slug} style={{ padding: "12px 14px", background: yellow[i] ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
+            <div key={a.slug} data-alumni={a.slug} className={!all && cat === "全部" && i >= 6 ? "alumni-more" : undefined} style={{ padding: "12px 14px", background: yellow[i] ? "var(--accent-yellow)" : "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", display: "flex", flexDirection: "column", gap: 5 }}>
               {/* 版面順序（2026-12-08 使用者指示）：名字一律在最上面，往下依序是職稱、補充、得獎、團隊、連結 */}
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                 <div className="h-display" style={{ fontSize: 20, lineHeight: 1.2 }}>{a.name}</div>
@@ -812,6 +813,7 @@ const AlumniNow = () => {
             </div>
           ))}
         </div>
+        {!all && cat === "全部" && list.length > 6 && <button type="button" className="alumni-more-btn" onClick={() => setAll(true)}>看全部學長姐 ↓</button>}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16 }}>
           <a href="#/news/2026-12-05-alumni-updates" style={{ ...btnStyle, background: "var(--ink)", color: "var(--accent-yellow)", boxShadow: "3px 3px 0 var(--accent-red)" }}>看完整報導 →</a>
           <a href="#/stats/employment" style={{ ...btnStyle, background: "var(--accent-yellow)" }}>看畢業生就業數據 →</a>
@@ -845,16 +847,16 @@ const JoinChapter = () => (
                 fontSize: "clamp(40px, 6vw, 72px)", color: "#fff",
                 marginTop: 30, lineHeight: 0.9
               }}>
-                116 學年度<br/>招生準備中
+                116 學年度<br/>招生開始了
               </div>
               <div style={{ fontSize: 16, color: "#fff", marginTop: 18, fontWeight: 700, maxWidth: 460, lineHeight: 1.6 }}>
-                只要你愛畫、愛玩、愛動腦 — 我們就有你的位置。歡迎報名校系說明會與一日體驗。
+                愛畫、愛玩、愛動腦，這裡都有你的位置。想先來看看，每週六可以預約參訪。
               </div>
-              {/* 116 學年度日間部名額已核定（教育部 115-11-18），各管道時程尚未公告，不寫日期 */}
+              {/* 日期來源：116 學年度各聯合招生簡章與日程表（2026-12-16 核對）；統測截止後這句要換 */}
               <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 14, fontWeight: 800, maxWidth: 460, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)" }}>
-                116 學年度日間部名額已核定；各管道報名時程待簡章公告。
+                統測報名到 12/21（一）17:00。要走甄選入學或登記分發，一定要先報統測。
               </div>
-              {/* 招生關閉期間先給可以馬上做的事，不寫任何未公布日期 */}
+              {/* 馬上可以做的事 */}
               <div className="join-now-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, maxWidth: 460 }}>
                 <a href="#/guide/start" style={{ flex: "1 1 180px", textAlign: "center", textDecoration: "none", background: "var(--paper)", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px", fontWeight: 900, fontSize: 15, lineHeight: 1.3 }}>3 題找出入學管道 →</a>
                 <a href={LINE_URL} target="_blank" rel="noopener" style={{ flex: "1 1 180px", textAlign: "center", textDecoration: "none", background: "#06C755", color: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px", fontWeight: 900, fontSize: 15, lineHeight: 1.3 }}>LINE 聯絡系主任</a>
@@ -863,9 +865,9 @@ const JoinChapter = () => (
           </Panel>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--gutter)" }}>
             {[
-              { t: "甄選入學", q: "22 名 · 設計 14 / 商管 5 / 資電 3 · 外加 青儲 4、原住民 1", c: "yellow", slug: "selection" },
-              { t: "日間部單獨招生", q: "一般生 15 名 · 身障 4 名", c: "", slug: "day-independent" },
-              { t: "科技繁星", q: "設計群 2 名", c: "inkbg", slug: "tech-star" },
+              { t: "甄選入學", q: "22 名 · 設計 14 / 商管 5 / 資電 3 · 外加 青儲 4、原住民 1", c: "yellow", slug: "selection", d: "第一階段報名 2027/5/14 到 5/21" },
+              { t: "日間部單獨招生", q: "一般生 15 名 · 身障 4 名", c: "", slug: "day-independent", d: "116 簡章尚未公告" },
+              { t: "科技繁星", q: "設計群 2 名", c: "inkbg", slug: "tech-star", d: "報名 2027/3/10 到 3/17" },
             ].map((o, i) => (
               <Panel key={i} clickable
                 onClick={() => { window.location.hash = "#/admission/" + o.slug; }}
@@ -876,7 +878,7 @@ const JoinChapter = () => (
                 <div>
                   <div className="h-display" style={{ fontSize: 22 }}>{o.t}</div>
                   <div style={{ fontSize: 12, fontWeight: 800, marginTop: 4, opacity: 0.85, lineHeight: 1.5 }}>名額 · {o.q}</div>
-                  <div style={{ fontSize: 11, fontWeight: 700, marginTop: 4, opacity: 0.78 }}>📅 時程待簡章公告</div>
+                  <div style={{ fontSize: 14, fontWeight: 900, marginTop: 4, lineHeight: 1.45 }}>{o.d}</div>
                 </div>
                 <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }}>看名額與說明 →</div>
               </Panel>
@@ -912,9 +914,9 @@ const JoinChapter = () => (
         {/* TIER 2 — 3 格招生管道（116 學年度核定名額） */}
         <div className="comic-tier tier-1-1-1 tier-short">
           {[
-            { t: "特殊選才", q: "2 名 · 外加 青儲 4", c: "", slug: "special-selection" },
-            { t: "登記分發", q: "3 名 · 設計 1 / 資電 1 / 商管 1 · 外加 4（設計群）", c: "yellow", slug: "joint" },
-            { t: "技優甄審", q: "外加 4 名 · 85 商設", c: "", slug: "tech-elite" },
+            { t: "特殊選才", q: "2 名 · 外加 青儲 4", c: "", slug: "special-selection", d: "報名到 2026/12/18 17:00" },
+            { t: "登記分發", q: "3 名 · 設計 1 / 資電 1 / 商管 1 · 外加 4（設計群）", c: "yellow", slug: "joint", d: "選填志願 2027/7/27 到 7/30" },
+            { t: "技優甄審", q: "外加 4 名 · 85 商設", c: "", slug: "tech-elite", d: "資格審查 2027/4/28 到 5/5" },
           ].map((o, i) => (
             <Panel key={i} clickable
               onClick={() => { window.location.hash = "#/admission/" + o.slug; }}
@@ -925,7 +927,7 @@ const JoinChapter = () => (
               <div>
                 <div className="h-display" style={{ fontSize: 19, lineHeight: 1.15 }}>{o.t}</div>
                 <div style={{ fontSize: 11, fontWeight: 700, marginTop: 6, opacity: 0.85, lineHeight: 1.5 }}>名額 · {o.q}</div>
-                <div style={{ fontSize: 10, fontWeight: 700, marginTop: 4, opacity: 0.78 }}>📅 時程待簡章公告</div>
+                <div style={{ fontSize: 14, fontWeight: 900, marginTop: 4, lineHeight: 1.45 }}>{o.d}</div>
               </div>
               <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }}>看名額與說明 →</div>
             </Panel>
@@ -1047,6 +1049,10 @@ const FooterChapter = () => (
         <h4>聯絡</h4>
         <a href="mailto:rita@stu.edu.tw">rita@stu.edu.tw</a>
         <a href="tel:+886-7-6158000,6102">07-6158000 #6102</a>
+        <a href={LINE_URL} target="_blank" rel="noopener">系主任 LINE</a>
+        <a href="https://reg.aca.stu.edu.tw/line" target="_blank" rel="noopener">學校招生 LINE</a>
+        <a href="https://www.facebook.com/STUAGD" target="_blank" rel="noopener">動遊系 Facebook</a>
+        <a href="#/admission/visit">預約參訪</a>
         <a href="#contact">高雄市燕巢區橫山路 59 號 設計大樓 6 樓</a>
       </div>
       <div>

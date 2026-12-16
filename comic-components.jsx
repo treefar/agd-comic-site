@@ -445,15 +445,15 @@ const AdmissionAlert = () => {
 // Topnav — 選單採頁內錨點，點選即捲動到對應章節
 const TopNav = () => {
   const items = [
-    { label: "最新消息", href: "#news" },
-    { label: "校園花絮", href: "#/campus/all" },
+    { label: "招生資訊", href: "#join" },
     { label: "系所簡介", href: "#about" },
     { label: "作品成果", href: "#works" },
+    { label: "校友現況", href: "#alumni" },
     { label: "師資陣容", href: "#faculty" },
     { label: "實驗室",   href: "#labs" },
-    { label: "招生資訊", href: "#join" },
+    { label: "最新消息", href: "#news" },
+    { label: "校園花絮", href: "#/campus/all" },
     { label: "在校指南", href: siteLanguageUrl(siteLanguage, "#/students/guide") },
-    { label: "校友現況", href: "#alumni" },
     { label: "聯絡我們", href: "#contact" },
   ];
   const [open, setOpen] = React.useState(false);
@@ -490,6 +490,7 @@ const TopNav = () => {
           fontFamily: "'Bangers',sans-serif", fontWeight: 900
         }}>🌐 {{zh:'中文',en:'EN',ja:'日本語'}[language]}</a>)}
         {/* 手機／平板選單才顯示：頂欄報名鈕在窄螢幕被隱藏，這裡補一個可直接聯絡的入口 */}
+        <a className="nav-mobile-only" href="#/parents/guide">家長看這裡</a>
         <a className="nav-mobile-only" href={LINE_URL} target="_blank" rel="noopener" style={{ color: "#06C755", fontWeight: 900 }}>LINE 聯絡系主任</a>
       </nav>
       {/* 手機／平板使用展開選單；桌面完整導覽另排一列（CSS 控制） */}
