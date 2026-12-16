@@ -838,7 +838,7 @@ const AdmissionDetail = ({ slug }) => {
     <section className="chapter">
       <div className="container">
         <BackBar />
-        <DetailHeader tag="招" title={a.title} sub={`${a.year} · ${a.quota}`} />
+        <DetailHeader tag="招" title={a.title} sub={[a.year, a.quota].filter(Boolean).join(" · ")} />
 
         <div className="comic-page">
           {/* Hero — 瘦身版 */}
@@ -853,7 +853,7 @@ const AdmissionDetail = ({ slug }) => {
                   {a.title}
                 </div>
                 <div style={{ fontSize: 14, color: "#fff", marginTop: 10, fontWeight: 800, opacity: 0.95, lineHeight: 1.6 }}>
-                  {a.year} · 名額 {a.quota}
+                  {a.year}{a.quota ? <> · 名額 {a.quota}</> : null}
                   {a.code ? ` · ${a.code}` : ""}
                 </div>
                 {a.summary && (
@@ -875,7 +875,7 @@ const AdmissionDetail = ({ slug }) => {
                 {/* 有時程的管道請以聯合招生簡章為準；單招與進修部簡章未公告；參訪、獎學金不加註 */}
                 {/116/.test(a.year || "") && a.slug !== "visit" && (
                   <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 12, fontWeight: 800, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)", display: "inline-block" }}>
-                    {a.timeline ? "報名與日期以聯合招生簡章為準。" : "116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。"}
+                    {a.notice ? a.notice : a.timeline ? "報名與日期以聯合招生簡章為準。" : "116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。"}
                   </div>
                 )}
               </div>
@@ -932,7 +932,7 @@ const AdmissionDetail = ({ slug }) => {
                   ))}
                 </ol>
                 <div style={{ fontSize: 11, marginTop: 14, opacity: 0.7, lineHeight: 1.6 }}>
-                  ※ 確切日期以招聯會 / 技專校院招生委員會聯合會 / 樹德招生資訊網公告為準。
+                  {a.notice ? a.notice : "※ 確切日期以招聯會 / 技專校院招生委員會聯合會 / 樹德招生資訊網公告為準。"}
                 </div>
               </Panel>
             </div>

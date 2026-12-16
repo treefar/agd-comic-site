@@ -95,6 +95,12 @@ for (const x of pages) ok(!/115 學年度招生已結束|agdc-notice/.test(x.htm
     ok(h.includes(gen.esc(s.title)), `招生一覽缺管道名稱「${s.title}」`);
     ok(!s.quota || h.includes(gen.esc(s.quota)), `招生一覽缺「${s.title}」名額「${s.quota}」`);
   }
+  // 境外生：日期、電話、連結都要在；使用者 2026-12-16 指定不寫名額
+  const intl = D.admission.find((y) => y.slug === 'international');
+  for (const t of intl.timeline) ok(h.includes(gen.esc(t.label)) && h.includes(t.date), `招生一覽缺境外生時程「${t.label}」`);
+  for (const l of intl.links) ok(h.includes(gen.esc(l.url)), `招生一覽缺境外生連結「${l.label}」`);
+  ok(/1609/.test(h), '招生一覽缺國際處分機');
+  ok(!intl.quota && !/\d+\s*名/.test(JSON.stringify(intl)), '境外生招生不可寫名額');
   for (const s of D.admission.filter((y) => y.hidden === true)) ok(!h.includes(gen.esc(s.title + '｜')), `招生一覽不應列出 hidden 管道「${s.title}」`);
 }
 // 8e. 常見問題 7135 修補（faq-patch.js）小測試：正常替換、重跑不變、舊句缺少時丟錯
@@ -117,7 +123,7 @@ for (const x of pages) ok(!/115 學年度招生已結束|agdc-notice/.test(x.htm
   const sel = D.admission.find((y) => y.slug === 'selection').content;
   ok(/備審資料 60%/.test(sel) && /專題實作、實習科目學習成果 35%（至少要上傳 1 件）/.test(sel), 'FAQ Q3 的 60%／35%／至少 1 件與甄選入學資料不符');
 }
-ok(!/高中申請|申請入學/.test(pages.find((y) => y.id === 7139).html), '招生一覽不應列出申請入學');
+ok(!/高中申請|(?<!外國學生)申請入學/.test(pages.find((y) => y.id === 7139).html.replace(/(僑生|港澳生)申請入學/g, '')), '招生一覽不應列出申請入學');
 // 9. 小工具不可再出現舊系名
 ok(!/數位科技與遊戲設計系/.test(widget.html), '小工具還有舊系名');
 // 11. 學校教師資料短代碼（2026-11-03）：有代碼的老師頁剛好一段且代碼正確；沒有代碼的（楊智彰）不輸出；有專書就有專書區塊

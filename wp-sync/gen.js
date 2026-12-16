@@ -174,7 +174,11 @@
       // 只有真的是名額（含「名」）才加「名額」字樣；參訪、獎學金的 quota 欄位放的是別的說明
       const q = x.quota && (/\d+\s*名/.test(x.quota) ? `名額 ${x.quota}` : x.quota);
       const bits = [x.year, q, x.schedule_short].filter(Boolean).map(esc).join('｜');
-      return `<li>${name}｜${bits}<br />${esc(x.summary || '')}</li>`;
+      // 境外生招生沒有自己的 WordPress 頁面，日期、提醒與國際處連結直接列在一覽裡
+      const more = x.slug !== 'international' ? '' : [
+        ...x.timeline.map((t) => `${t.label}：${t.date}`).map(esc), esc(x.notice), x.links.map((l) => a(l.url, l.label)).join('｜'),
+      ].map((s) => '<br />' + s).join('');
+      return `<li>${name}｜${bits}<br />${esc(x.summary || '')}${more}</li>`;
     });
     return join(ch2('招生管道一覽'), admNote(), `<ul class="agdc-routes">\n${items.join('\n')}\n</ul>`, src('#/admission/visit'));
   }

@@ -942,6 +942,24 @@ const JoinChapter = () => (
           ))}
         </div>
 
+        {/* TIER 2.3 — 境外生招生（使用者 2026-12-16：加上管道、日期、電話，不寫名額）；日期來源：國際處網頁與 116 簡章（2026-12-16 核對），過期要換 */}
+        <div className="comic-tier tier-1 tier-short">
+          <Panel clickable variant="yellow" onClick={() => { window.location.hash = "#/admission/international"; }} style={{ padding: "18px 24px" }}>
+            <div data-intl-banner="true" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+              <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                <div className="h-display" style={{ fontSize: 24, lineHeight: 1.2 }}>境外生招生</div>
+                <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6, lineHeight: 1.6 }}>外國學生、僑生、港澳生，都可以申請動遊系</div>
+                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6, lineHeight: 1.7 }}>
+                  <div>僑生、港澳生：報名 2026/12/28 到 2027/1/5</div>
+                  <div>外國學生：2027 年 2 月入學，報名到 2027/1/15</div>
+                  <div>國際及兩岸事務處 07-6158000 分機 1609、1610、1611</div>
+                </div>
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 900 }}>看管道與日期 →</div>
+            </div>
+          </Panel>
+        </div>
+
         {/* TIER 2.4 — 互動測驗入口（暫不公開，?preview=quiz 才出現，元件在 pages.jsx 的 QuizEntry） */}
         <QuizEntry />
 
@@ -973,6 +991,7 @@ const JoinChapter = () => (
                   { l: "樹德 · 技優甄審", u: "https://reg.aca.stu.edu.tw/4d_skill_excellent", h: "樹德" },
                   { l: "樹德 · 登記分發", u: "https://reg.aca.stu.edu.tw/4d_distribution_adimission", h: "樹德" },
                   { l: "樹德 · 進修學制（夜四技）", u: "https://reg.aca.stu.edu.tw/continuing_es", h: "樹德" },
+                  { l: "樹德 · 國際處（境外生招生）", u: "https://www.oica.stu.edu.tw/", h: "樹德" },
                   { l: "技專校院招聯會（jctv）", u: "https://www.jctv.ntut.edu.tw/", h: "聯招" },
                   { l: "招聯會 · 甄選入學", u: "https://www.jctv.ntut.edu.tw/enter42/apply/", h: "聯招" },
                   { l: "招聯會 · 科技繁星", u: "https://www.jctv.ntut.edu.tw/star/", h: "聯招" },
@@ -1080,6 +1099,7 @@ const FooterChapter = () => (
         <a href="#/admission/tech-star">科技繁星</a>
         <a href="#/admission/tech-elite">技優甄審</a>
         <a href="#/admission/joint">登記分發</a>
+        <a href="#/admission/international">境外生招生</a>
       </div>
     </div>
     <div className="end">
