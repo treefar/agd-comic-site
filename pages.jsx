@@ -826,7 +826,7 @@ const AdmissionDetail = ({ slug }) => {
                 {/* 116 學年度名額已核定、各管道時程尚未公告；參訪全年開放、獎學金（115 學年度起）不加註 */}
                 {/116/.test(a.year || "") && a.slug !== "visit" && (
                   <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 12, fontWeight: 800, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)", display: "inline-block" }}>
-                    116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。
+                    {a.slug === "special-selection" ? "報名與日期以聯合招生簡章為準。" : "116 學年度名額已核定；報名資格、方式與時程依 116 學年度簡章公告。"}
                   </div>
                 )}
               </div>
