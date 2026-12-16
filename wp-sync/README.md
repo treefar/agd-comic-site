@@ -51,6 +51,8 @@ WordPress 版 https://www.dgd.stu.edu.tw/ 的 37 個舊頁面，內容由 `wp-sy
 - 寫入後比對：WordPress 會把 `<br />` 存成 `<br>`、CRLF 換成 LF、重排連結屬性順序，所以不會逐字相同。比對前先正規化，或比純文字。
 - 比對要做兩個方向：新內容有沒有缺、舊內容有沒有多。只查缺漏時漏掉了 2001 頁頂的「115 已結束」。
 
+- 同日 23:46：7139 招生一覽加入境外生招生（commit d593db9b，前一版修訂 8193）。沒有獨立的 WordPress 頁，日期、電話、國際處連結都列在一覽那一格；使用者指定不寫名額，`check.mjs` 會檢查。
+
 ## 同步流程
 
 1. `node wp-sync/check.mjs`、`node wp-skin/check.mjs` 都要 PASS；`node wp-skin/build.mjs` 產出 `wp-skin/dist/`。
