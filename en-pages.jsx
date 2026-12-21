@@ -65,8 +65,8 @@ if(typeof document!=='undefined') {
  if(siteLanguage!=='zh'){
   const seoUrl='https://treefar.link/agd-comic-site/?lang='+siteLanguage;
   const seoDescription=siteLanguage==='en'
-   ?'Department of Animation and Game Design, Shu-Te University, Kaohsiung, Taiwan. Animation, games and VR/AR, 13 full-time faculty, 12 labs and internships in Japan.'
-   :'台湾・高雄にある樹徳科技大学アニメとゲームデザイン学科。アニメーション、ゲーム、VR・ARを学べます。専任教員13名、実験室12室、日本でのインターンシップも紹介。';
+   ?'Department of Animation and Game Design, Shu-Te University, Kaohsiung, Taiwan. Animation, games and VR/AR, 10 industry-experienced faculty, 12 labs and internships in Japan.'
+   :'台湾・高雄にある樹徳科技大学アニメとゲームデザイン学科。アニメーション、ゲーム、VR・ARを学べます。業界出身の教員10名、実験室12室、日本でのインターンシップも紹介。';
   document.querySelector('link[rel="canonical"]')?.setAttribute('href',seoUrl);
   for(const [selector,value] of [['meta[name="description"]',seoDescription],['meta[property="og:title"]',document.title],['meta[property="og:description"]',seoDescription],['meta[property="og:url"]',seoUrl],['meta[property="og:locale"]',siteLanguage==='en'?'en_US':'ja_JP']])document.querySelector(selector)?.setAttribute('content',value);
  }
