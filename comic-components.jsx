@@ -448,12 +448,13 @@ const TopNav = () => {
     { label: "招生資訊", href: "#join" },
     { label: "系所簡介", href: "#about" },
     { label: "作品成果", href: "#works" },
-    { label: "校友現況", href: "#alumni" },
     { label: "師資陣容", href: "#faculty" },
     { label: "實驗室",   href: "#labs" },
     { label: "最新消息", href: "#news" },
     { label: "校園花絮", href: "#/campus/all" },
     { label: "在校指南", href: siteLanguageUrl(siteLanguage, "#/students/guide") },
+    // 校友現況固定在「在校指南」右邊（使用者 2026-12-06 指定、12-21 再次確認），重排選單時不要動
+    { label: "校友現況", href: "#alumni" },
     { label: "聯絡我們", href: "#contact" },
   ];
   const [open, setOpen] = React.useState(false);

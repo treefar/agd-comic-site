@@ -63,3 +63,11 @@ test("日文：每句中文都有對照", () => {
   walk(list);
   for (const s of strs) assert.ok(ja[s] !== undefined, `日文缺：${s}`);
 });
+
+// 使用者 2026-12-06 指定、12-21 再次確認；12-16 重排選單時曾被蓋掉
+require('node:test').test('導覽列的校友現況緊接在在校指南右邊', () => {
+  const src = require('node:fs').readFileSync('comic-components.jsx', 'utf8');
+  const nav = src.slice(src.indexOf('const TopNav'), src.indexOf('const [open', src.indexOf('const TopNav')));
+  const labels = [...nav.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
+  require('node:assert/strict').equal(labels[labels.indexOf('在校指南') + 1], '校友現況', labels.join('、'));
+});
