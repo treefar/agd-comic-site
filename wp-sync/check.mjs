@@ -166,6 +166,10 @@ for (const [id, t] of Object.entries(WP_TITLE)) {
   }
 }
 
+// 14. 業界派老師人數（2026-12-21 使用者裁定 10 位），要和漫畫版一致
+for (const id of [23, 7141]) ok(pages.find((x) => x.id === id).html.includes('<li>10 位業界派老師</li>'), `頁 ${id} 的業界派老師人數不是 10 位`);
+ok(/num: "10", unit: "位", label: "業界派老師"/.test(readFileSync(join(here, '..', 'chapters-1.jsx'), 'utf8')), '漫畫版的業界派老師人數不是 10 位');
+
 // 13. 新頁與搜尋文字（2026-12-21）
 {
   const jsx = readFileSync(join(here, '..', 'chapters-1.jsx'), 'utf8');

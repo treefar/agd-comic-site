@@ -70,7 +70,8 @@
     const aw = D.stats.find((s) => s.slug === 'awards');
     const awardTotal = aw.highlights.reduce((t, h) => t + (+h.count || 0), 0);
     return [
-      `${D.faculty.length} 位業界派老師`,
+      // 2026-12-21 使用者於對話裁定：兩邊都寫 10 位業界派老師；13 位是專任教師總數，兩個數字意思不同
+      `10 位業界派老師`,
       `${D.labs.length} 間特色實驗室`,
       '日本 HC 公司國際實習合作 9 屆',
       `學生競賽得獎 ${Math.floor(awardTotal / 10) * 10}+ 件（${aw.subtitle.split('·')[0].trim()}）`,
