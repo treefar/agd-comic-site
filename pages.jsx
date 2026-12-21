@@ -1851,7 +1851,7 @@ const QuizDetail = ({ slug }) => {
                   <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 18, letterSpacing: "0.12em" }}>YOU ARE · {r.en}</div>
                   {/* 不用 h-display：手機版 .panel .h-display 會被壓到 28px，結果名稱要夠大才有分享感 */}
                   <div className="h-jojo" style={{ fontSize: "clamp(48px, 9vw, 96px)", lineHeight: 1, marginTop: 8 }}>{r.name}</div>
-                  <div style={{ fontSize: 18, fontWeight: 900, marginTop: 12 }}>{r.line}</div>
+                  <div style={{ fontSize: 18, fontWeight: 900, marginTop: 12, textWrap: "balance" }}>{r.line}</div>
                 </div>
               </Panel>
             </div>

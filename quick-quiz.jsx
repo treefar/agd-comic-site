@@ -28,15 +28,15 @@ const quickPreload = () => [
 const quickVoice = (ctx, output, name, when, pitch = 1) => {
   // 音高、長度、波形、雜訊音量、低音、本體音量、雜訊長度（重擊的雜訊比較長）
   const [notes, length, wave, noiseLevel, bass, level = .32, noiseLength = .045] = {
-    swish: [[[900, 260]], .16, "triangle", .12, 0],
-    gulp: [[[300, 140]], .18, "sine", .055, 95],
+    swish: [[[900, 260]], .16, "triangle", .3, 0, .5, .12],
+    gulp: [[[300, 140]], .18, "sine", .1, 95, .4],
     crunch: [[[260, 110]], .13, "triangle", .3, 75, .34, .09],
     boom: [[[140, 45]], .32, "triangle", .5, 55, .6, .2],
     slap: [[[560, 180]], .12, "triangle", .5, 110, .42, .07],
     crash: [[[190, 45]], .55, "triangle", .7, 48, .7, .4],
-    pfft: [[[240, 75]], .19, "triangle", .12, 0],
-    ding: [[[660, 990]], .24, "sine", .045, 0],
-    tick: [[[680, 520]], .07, "sine", .045, 0, .16],
+    pfft: [[[240, 75]], .19, "triangle", .35, 0, .5, .14],
+    ding: [[[660, 990]], .24, "sine", .045, 0, .45],
+    tick: [[[680, 520]], .07, "sine", .045, 0, .32],
     teacher: [[[165, 125], [135, 95]], .17, "triangle", .08, 70],
     grow: [[[110, 440]], .40, "triangle", .08, 60],
     cheer: [[[523, 523], [659, 659], [784, 784]], .12, "sine", .045, 0],
