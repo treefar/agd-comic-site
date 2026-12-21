@@ -53,6 +53,14 @@ WordPress 版 https://www.dgd.stu.edu.tw/ 的 37 個舊頁面，內容由 `wp-sy
 
 - 同日 23:46：7139 招生一覽加入境外生招生（commit d593db9b，前一版修訂 8193）。沒有獨立的 WordPress 頁，日期、電話、國際處連結都列在一覽那一格；使用者指定不寫名額，`check.mjs` 會檢查。
 
+### 2026-12-21 搜尋優化第一批（使用者看過預覽後核准上線）
+
+- 新頁：8207 `/can-draw/`（不會畫畫）、8208 `/alumni/`（校友現況），內容由 `gen.js` 的 `newPages` 產生；更新時寫回這兩個編號，不要重建。`can-draw.json` 必須和 `chapters-1.jsx` 原文一致，`check.mjs` 會檢查。
+- 搜尋標題與說明正本是 `seo.json`（All in One SEO 欄位），已寫入 14 頁與兩個新頁；首頁 7265 只把說明的老師人數改成「13 位專任教師」。
+- 用 REST 寫 `aioseo_meta_data` 會被學校防火牆擋（403），不要繞過；在頁面編輯畫面的 AIOSEO 區塊填寫再按「儲存」可以成功。
+- 媒體 8181 到 8189（海龜湯照片頁）設為無索引，照片本身不受影響。
+- 特殊選才、甄選入學等說明含 116 學年度日期與名額，換學年度時要一起更新 `seo.json`。
+
 ## 同步流程
 
 1. `node wp-sync/check.mjs`、`node wp-skin/check.mjs` 都要 PASS；`node wp-skin/build.mjs` 產出 `wp-skin/dist/`。
