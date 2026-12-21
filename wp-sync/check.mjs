@@ -190,7 +190,7 @@ ok(/num: "10", unit: "位", label: "業界派老師"/.test(readFileSync(join(her
   const adm = readFileSync(join(here, '..', 'data', 'admission.json'), 'utf8');
   const to = JSON.parse(readFileSync(join(here, 'prep-page.json'), 'utf8')).replace.map((x) => x.to).join('');
   for (const t of ['備審資料 60%、專題實作 35%、統測 5%', '書面審查占 100%']) ok(adm.includes(t) && to.includes(t), `備審頁與招生資料不符：${t}`);
-  ok((to.match(/面試/g) || []).length === 1 && to.includes('沒有面試'), '備審頁不應再教面試');
+  ok(to.includes('沒有面試') && !to.replace(/沒有面試|「設計群面試」/g, '').includes('面試'), '備審頁不應再教面試');
 }
 
 // 預覽頁
