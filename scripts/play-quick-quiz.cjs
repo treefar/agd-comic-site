@@ -18,10 +18,28 @@ const measure = async (page, id) => {
     const box = document.querySelector(".qq-box"), nodes = [], blockers = [], plates = [...box.querySelectorAll(".qq-plate,.qq-boss")].filter((p) => getComputedStyle(p).visibility !== "hidden");
     const R = (r) => ({ x: r.left, y: r.top, width: r.width, height: r.height });
     const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const bossArt = (img) => {
+      const p = img.getBoundingClientRect();
+      const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 4 / 3;
+      const width = Math.min(p.width, p.height * ratio), height = width / ratio;
+      return { x: p.left + (p.width - width) / 2, y: p.top + (p.height - height) / 2, width, height };
+    };
     const fxConflicts = [];
     for (const fx of box.querySelectorAll(".qq-fx")) {
-      for (const bar of box.querySelectorAll(".qq-time,.qq-tally,.qq-top,.qq-score,.qq-question,.qq-boss-text")) {
-        if (overlap(fx.getBoundingClientRect(), bar.getBoundingClientRect())) fxConflicts.push(`${fx.src.split('/').pop()} / ${bar.className}`);
+      const bounds = fx.getBoundingClientRect();
+      for (const bar of box.querySelectorAll(".qq-time,.qq-tally,.qq-top,.qq-score,.qq-question,.qq-boss-text,.qq-head,.qq-hit,.qq-react-art")) {
+        if (overlap(bounds, bar.getBoundingClientRect())) fxConflicts.push(`${fx.src.split('/').pop()} / ${bar.className}`);
+      }
+      const boss = box.querySelector(".qq-boss-art");
+      if (boss) {
+        const { x, y, width, height } = bossArt(boss);
+        const face = { left: x + width * .25, right: x + width * .75, top: y + height * .20, bottom: y + height * .52 };
+        if (overlap(bounds, face)) fxConflicts.push(`${fx.src.split('/').pop()} / boss-face`);
+      }
+      const field = fx.closest(".qq-field,.qq-popup-field");
+      if (field) {
+        const area = field.getBoundingClientRect();
+        if (bounds.left < area.left || bounds.right > area.right || bounds.top < area.top || bounds.bottom > area.bottom) fxConflicts.push(`${fx.src.split('/').pop()} / 場地外`);
       }
     }
     const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
@@ -35,10 +53,7 @@ const measure = async (page, id) => {
       if (el.classList.contains("qq-score") || el.closest(".qq-score")) { if (!el.classList.contains("qq-score")) continue; }
       let safe;
       if (plate?.classList.contains("qq-boss")) {
-        const img = plate.querySelector(".qq-boss-art"), p = img.getBoundingClientRect();
-        const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 4 / 3;
-        const width = Math.min(p.width, p.height * ratio), height = width / ratio;
-        const x = p.left + (p.width - width) / 2, y = p.top + (p.height - height) / 2;
+        const { x, y, width, height } = bossArt(plate.querySelector(".qq-boss-art"));
         safe = { x: x + width * .15, y: y + height * .52, width: width * .7, height: height * .3 }; // 視窗怪肚子那塊空白，不含手腳
       }
       else if (plate) { const p = plate.getBoundingClientRect(), pop = /qq-pop-/.test(plate.className); safe = { x: p.left + 10, y: p.top + (pop ? 24 : 10), width: p.width - 24, height: p.height - (pop ? 38 : 24) }; }
@@ -46,14 +61,14 @@ const measure = async (page, id) => {
       nodes.push({ id: "t" + i++, text: el.textContent.trim(), ink: R(ink), safe, plate: plate ? plates.indexOf(plate) : -1 });
     }
     plates.forEach((p, n) => blockers.push({ id: "p" + n, bounds: R(p.getBoundingClientRect()), allow_text_ids: nodes.filter((v) => v.plate === n).map((v) => v.id) }));
-    box.querySelectorAll(".qq-icons img,.qq-tally img,.qq-ghost").forEach((p, n) => blockers.push({ id: "i" + n, bounds: R(p.getBoundingClientRect()), allow_text_ids: [] }));
+    box.querySelectorAll(".qq-icons img,.qq-tally img,.qq-ghost,.qq-react-art").forEach((p, n) => blockers.push({ id: "i" + n, bounds: R(p.getBoundingClientRect()), allow_text_ids: [] }));
     nodes.forEach((n) => delete n.plate);
     return { nodes, blockers, fxConflicts, sideways: document.documentElement.scrollWidth - window.innerWidth };
   });
   const low = await page.evaluate(() => document.querySelector(".qq-box").getBoundingClientRect().bottom - window.innerHeight);
   assert.ok(low <= 0, id + " 遊戲框底部被切掉 " + low);
   assert.ok(m.sideways <= 0, id + " 有水平捲軸 " + m.sideways);
-  assert.deepEqual(m.fxConflicts, [], id + " 狀聲詞圖壓到計時、計數或文字");
+  assert.deepEqual(m.fxConflicts, [], id + " 狀聲詞圖壓到角色、五官、計時、計數、文字或超出場地");
   cases.push({ id, width: vp.width, height: vp.height, nodes: m.nodes, blockers: m.blockers });
 };
 (async () => {
@@ -88,15 +103,18 @@ const measure = async (page, id) => {
     await page.locator(".qq-card").waitFor({ timeout: 6000 }); if (tag) { await page.waitForTimeout(300); await measure(page, tag + "-card2"); }
     await page.locator(".qq-field").waitFor({ timeout: 5000 });
     if (active) {
-      const f = await page.locator(".qq-field").boundingBox(); let n = 0;
+      const f = await page.locator(".qq-field").boundingBox(); let n = 0, measuredHit = false;
       while (await page.locator(".qq-field").count()) {
         const target = await page.evaluate(() => { const h = document.querySelector(".qq-field")?.clientHeight; const a = [...document.querySelectorAll(".qq-item")].filter((e) => !/bomb/.test(e.src) && e.offsetTop < h * 0.78).sort((x, y) => y.offsetTop - x.offsetTop)[0]; return a ? parseFloat(a.style.left) / 100 : null; });
         if (target !== null) { const head = await page.locator(".qq-head").boundingBox(); if (head) await page.mouse.move(f.x + f.width * target, head.y + head.height / 2); }
         await page.waitForTimeout(60); if (tag && ++n === 45) { await measure(page, tag + "-catch"); await shot(page, tag + "-3catch"); }
+        if (tag && !measuredHit && await page.locator(".qq-field .qq-hit").count() && await page.locator(".qq-field .qq-fx").count()) { await measure(page, tag + "-catch-hit"); measuredHit = true; }
       }
+      if (tag) { await page.locator(".qq-card .qq-catch-comment").waitFor({ timeout: 2000 }); await measure(page, tag + "-card3"); }
     }
     await page.locator(".qq-popups").waitFor({ timeout: 16000 });
     if (active) {
+      assert.ok(await page.locator(".qq-popups button").count() >= 3, "開場立即出現至少三個彈窗");
       const teacher = page.locator(".qq-teacher"), boss = page.locator(".qq-boss");
       const score = () => page.locator(".qq-score b").textContent().then(Number);
       const tapPopup = async () => { const b = page.locator(".qq-popups button").first(); if (await b.count()) await b.click({ timeout: 200, force: true }).catch(() => {}); else await page.waitForTimeout(20); };
@@ -108,13 +126,15 @@ const measure = async (page, id) => {
       if (tag) { await measure(page, tag + "-teacher"); await shot(page, tag + "-teacher"); }
       if (provokeTeacher) {
         await page.waitForTimeout(300); await teacher.click({ force: true });
-        assert.match(await teacher.textContent(), /老師：你很閒？/);
+        assert.match(await teacher.textContent(), /老師：你很閒喔？/);
+        assert.match(await teacher.locator("img").first().getAttribute("src"), /teacher-b\.png$/);
         await teacher.click({ force: true }); assert.equal(await score(), Math.max(0, beforeTeacher - 1), "老師只能扣一次分");
       } else {
         await page.locator(".qq-busy").waitFor({ timeout: 2000 });
         assert.equal(await score(), beforeTeacher + 2, "裝忙成功加兩分");
       }
       await page.locator(".qq-popups").waitFor({ timeout: 2000 });
+      assert.ok(await page.locator(".qq-popups button").count() >= 3, "老師離開後立即補三個彈窗");
       while (await page.locator(".qq-popups").count()) await tapPopup();
       await boss.waitFor({ timeout: 2000 });
       const beforeBoss = await score(), first = await boss.locator(".qq-boss-text").textContent();
@@ -122,7 +142,7 @@ const measure = async (page, id) => {
       await boss.press("Enter");
       // 同一輪連拍使用真實滑鼠事件，確認不會按一下算兩下。
       const b = await boss.boundingBox();
-      for (let i = 1; i < 8; i++) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      for (let i = 1; i < 7; i++) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
       assert.equal(await score(), beforeBoss, "魔王拍擊過程不加分");
       assert.match(await boss.locator(".qq-boss-art").getAttribute("src"), /boss-b\.png$/);
       const last = await boss.locator(".qq-boss-text").textContent();
@@ -130,9 +150,9 @@ const measure = async (page, id) => {
       const lang = await page.evaluate(() => document.documentElement.dataset.siteLanguage);
       const dictionary = lang === "en" ? require("../data/en/ui.json") : lang === "ja" ? require("../data/ja/messages.json") : {};
       assert.equal(first, dictionary["確定要關閉嗎？"] || "確定要關閉嗎？");
-      assert.equal(last, dictionary["騙你的！"] || "騙你的！");
+      assert.equal(last, dictionary["好啦我走……"] || "好啦我走……");
       if (tag) { await measure(page, tag + "-boss-last"); await shot(page, tag + "-boss-last"); }
-      for (let i = 0; i < 2; i++) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
       await page.locator(".qq-crash .qq-fx").first().waitFor({ timeout: 1000 });
       assert.equal(await score(), beforeBoss + 3, "魔王爆炸加三分");
       if (tag) { await measure(page, tag + "-crash"); await shot(page, tag + "-crash"); }

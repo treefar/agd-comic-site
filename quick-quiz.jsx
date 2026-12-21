@@ -13,56 +13,82 @@ const QUICK_STAGE = [
   { title: "彈窗大暴走", how: "看到彈窗就拍掉，老師來了先別動" },
 ];
 const QUICK_NAMES = ["動畫派", "遊戲派", "美術派", "跨域派"];
-const QUICK_BOSS = ["確定要關閉嗎？", "真的確定？", "你再想一下嘛！", "那我走囉？", "騙你的！"];
+const QUICK_BOSS = ["確定要關閉嗎？", "真的確定？", "不再考慮一下？", "我還有家人耶！", "好啦我走……"];
 const QUICK_FX = { gulp: "啊姆！", crunch: "喀滋！", boom: "碰！", slap: "啪！", crash: "轟！", swish: "唰！", pfft: "噗！", ding: "噔！" };
 const quickFxSrc = (name) => `${QUICK_IMG}sfx-${siteLanguage}-${name}.png`;
 const quickFrame = (kind, frame) => `${QUICK_IMG}${kind}-${frame}.png`;
 const quickPreload = () => [
   ...[...QUICK_KEYS, "bomb"].flatMap((kind) => [quickFrame(kind, "a"), quickFrame(kind, "b")]),
-  ...["head-wait", "head-bite", "head-chew", "head-burnt", "teacher", "ghost", "burst", "boss-a", "boss-b", "plate-yellow", "plate-blue", "plate-paper", "plate-red", "popup-white", "popup-yellow"].map((name) => QUICK_IMG + name + ".png"),
+  ...["head-wait", "head-bite", "head-chew", "head-burnt", "teacher-a", "teacher-b", "ghost", "burst", "boss-a", "boss-b", "plate-yellow", "plate-blue", "plate-paper", "plate-red", "popup-white", "popup-yellow"].map((name) => QUICK_IMG + name + ".png"),
+  ...["title", "catch", "popup"].map((name) => `${QUICK_IMG}bg-${name}.jpg`),
   ...Object.keys(QUICK_FX).map(quickFxSrc),
 ].map((src) => { const img = new Image(); img.src = src; return img; });
 
-let quickAudio, quickVolume, quickLimiter;
-const quickSoundAt = {};
-// 共用輸出限幅，連拍時的混音峰值也不超過 0.2。
-const quickSound = (name) => {
+// 單次音效只依賴傳入的 AudioContext、輸出端與音高，可用 OfflineAudioContext 獨立量測。
+const quickVoice = (ctx, output, name, when, pitch = 1) => {
+  // 音高、長度、波形、雜訊音量、低音、本體音量、雜訊長度（重擊的雜訊比較長）
+  const [notes, length, wave, noiseLevel, bass, level = .32, noiseLength = .045] = {
+    swish: [[[900, 260]], .16, "triangle", .12, 0],
+    gulp: [[[300, 140]], .18, "sine", .055, 95],
+    crunch: [[[260, 110]], .13, "triangle", .3, 75, .34, .09],
+    boom: [[[140, 45]], .32, "triangle", .5, 55, .6, .2],
+    slap: [[[560, 180]], .12, "triangle", .5, 110, .42, .07],
+    crash: [[[190, 45]], .55, "triangle", .7, 48, .7, .4],
+    pfft: [[[240, 75]], .19, "triangle", .12, 0],
+    ding: [[[660, 990]], .24, "sine", .045, 0],
+    tick: [[[680, 520]], .07, "sine", .045, 0, .16],
+    teacher: [[[165, 125], [135, 95]], .17, "triangle", .08, 70],
+    grow: [[[110, 440]], .40, "triangle", .08, 60],
+    cheer: [[[523, 523], [659, 659], [784, 784]], .12, "sine", .045, 0],
+  }[name];
+  const tone = (from, to, start, duration, type, level) => {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from * pitch, start);
+    osc.frequency.exponentialRampToValueAtTime(to * pitch, start + duration);
+    gain.gain.setValueAtTime(.001, start);
+    gain.gain.exponentialRampToValueAtTime(level, start + .003);
+    gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+    osc.connect(gain).connect(output);
+    osc.start(start); osc.stop(start + duration);
+  };
+  notes.forEach(([from, to], i) => {
+    const start = when + i * (length + .025);
+    tone(from, to, start, length, wave, level);
+    if (bass) tone(bass, bass * .75, start, length, "sine", level * .5);
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * noiseLength), ctx.sampleRate);
+    const samples = buf.getChannelData(0);
+    let seed = 12345 + i;
+    for (let j = 0; j < samples.length; j++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      samples[j] = (seed / 2147483648 - 1) * (1 - j / samples.length) ** 2 * noiseLevel;
+    }
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+    source.buffer = buf; filter.type = "lowpass"; filter.frequency.value = 2400;
+    source.connect(filter).connect(output); source.start(start);
+  });
+};
+
+let quickAudio, quickVolume, quickCompressor;
+const QUICK_GAIN = .85;
+const quickSound = (name, combo = 0) => {
   try {
-    const now = performance.now();
-    if (now - (quickSoundAt[name] ?? -Infinity) < 40) return;
-    quickSoundAt[name] = now;
     if (!quickAudio) {
       quickAudio = new (window.AudioContext || window.webkitAudioContext)();
-      quickLimiter = quickAudio.createWaveShaper();
-      quickLimiter.curve = new Float32Array([-0.2, 0, 0.2]);
+      quickCompressor = quickAudio.createDynamicsCompressor();
+      quickCompressor.threshold.value = -14;
+      quickCompressor.knee.value = 12;
+      quickCompressor.ratio.value = 4;
+      quickCompressor.attack.value = .003;
+      quickCompressor.release.value = .12;
       quickVolume = quickAudio.createGain();
-      quickLimiter.connect(quickVolume).connect(quickAudio.destination);
+      quickVolume.gain.value = QUICK_GAIN;
+      quickCompressor.connect(quickVolume).connect(quickAudio.destination);
     }
     const ctx = quickAudio;
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const [from, to, length, wave, noise] = {
-      swish: [900, 260, .16, "triangle", .3], gulp: [240, 90, .18, "sine", 0],
-      crunch: [180, 110, .13, "triangle", .8], boom: [100, 35, .32, "sine", .8],
-      slap: [520, 140, .09, "triangle", .75], crash: [170, 35, .42, "sawtooth", .9],
-      pfft: [220, 75, .19, "triangle", .55], ding: [660, 990, .24, "sine", 0],
-      tick: [630, 420, .06, "sine", 0],
-    }[name];
-    const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = wave;
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + length);
-    gain.gain.setValueAtTime(.65, t);
-    gain.gain.exponentialRampToValueAtTime(.001, t + length);
-    osc.connect(gain).connect(quickLimiter);
-    osc.start(t); osc.stop(t + length);
-    if (noise) {
-      const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
-      const samples = buf.getChannelData(0);
-      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 2 * noise;
-      const source = ctx.createBufferSource(); source.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 2400;
-      source.connect(filter).connect(quickLimiter); source.start(t);
-    }
+    const pitch = (.94 + Math.random() * .12) * 2 ** (Math.min(8, Math.max(0, combo - 1)) / 12);
+    quickVoice(ctx, quickCompressor, name, ctx.currentTime, pitch);
   } catch (e) { /* 音效不可用時靜音 */ }
 };
 
@@ -111,7 +137,7 @@ const QuickQuiz = () => {
     caught: [0, 0, 0, 0], items: [], bag: [], next: 0, lastDrop: -Infinity, id: 0,
     x: .5, keys: 0, stun: 0, headUntil: 0, combo: 0, bites: 0,
     popups: [], popped: 0, popNext: 0, teacher: false, teacherAt: 0,
-    teacherHit: false, teacherBonus: false, busyUntil: 0, boss: false, bossHits: 0, crashLeft: 0,
+    teacherHit: false, teacherBonus: false, busyUntil: 0, boss: false, bossHits: 0, bossHitUntil: 0, crashLeft: 0,
     hit: null, fx: [], fxId: 0, freeze: 0, shake: null,
   });
   if (!g.current) g.current = fresh();
@@ -130,14 +156,14 @@ const QuickQuiz = () => {
   const toggleSound = () => {
     const next = !soundRef.current; soundRef.current = next; setSound(next);
     try { localStorage.setItem("agd-quick-sound", next ? "on" : "off"); } catch (e) { /* 無痕模式 */ }
-    if (quickVolume) quickVolume.gain.value = next ? 1 : 0;
+    if (quickVolume) quickVolume.gain.value = next ? QUICK_GAIN : 0;
     if (!next) { try { navigator.vibrate?.(0); } catch (e) { /* 不支援震動 */ } }
     else quickSound("tick");
   };
-  const playSound = (name) => { if (soundRef.current) quickSound(name); };
+  const playSound = (name, combo) => { if (soundRef.current) quickSound(name, combo); };
   const effect = (c, name, position = {}) => {
     c.fx = [...c.fx, { id: ++c.fxId, name, at: c.clock, ...position }].slice(-3);
-    playSound(name);
+    playSound(name, name === "gulp" || name === "crunch" ? c.combo : 0);
   };
   const impact = (c, big) => {
     c.freeze = big ? .1 : .08;
@@ -145,9 +171,20 @@ const QuickQuiz = () => {
     if (soundRef.current) { try { navigator.vibrate?.(big ? [40, 30, 80] : 60); } catch (e) { /* 不支援震動 */ } }
   };
 
+  const addPopup = (c) => {
+    // 剛消掉的格子先保留給加分文字與狀聲詞。
+    const used = c.popups.map((p) => p.slot).concat(c.hit ? [c.hit.slot] : []);
+    const free = [0, 1, 2, 3, 4, 5].filter((n) => !used.includes(n) && !c.fx.some((fx) => fx.slot === n) && !(n === 0 && c.t < c.busyUntil));
+    if (!free.length) return;
+    const id = ++c.id;
+    c.popups.push({ id, slot: free[Math.floor(Math.random() * free.length)], text: QUICK_POPUPS[id % QUICK_POPUPS.length], alt: id % 2 });
+    c.popNext = c.t + .28;
+  };
+  const seedPopups = (c) => { for (let i = 0; i < 3; i++) addPopup(c); };
   const go = (c, phase, stage) => {
     c.phase = phase; if (stage !== undefined) c.stage = stage;
     c.t = 0; c.hit = null; c.fx = []; c.keys = 0; c.tick = 0;
+    if (phase === "play" && c.stage === 2) seedPopups(c);
   };
   const answer = (k) => {
     if (s.phase !== "play" || s.stage !== 0) return;
@@ -174,9 +211,10 @@ const QuickQuiz = () => {
     effect(s, "pfft"); redraw();
   };
   const tapBoss = () => {
-    if (s.phase !== "play" || s.t < 5 || s.t >= QUICK_SECONDS.popup || s.bossHits >= 10) return;
+    if (s.phase !== "play" || s.t < 5 || s.t >= QUICK_SECONDS.popup || s.bossHits >= 8) return;
     s.acted = true; s.bossHits += 1;
-    if (s.bossHits === 10) {
+    s.bossHitUntil = s.clock + .12;
+    if (s.bossHits === 8) {
       s.crashLeft = Math.max(0, QUICK_SECONDS.popup - s.t);
       s.popped += 3; go(s, "crash"); effect(s, "slap", { slot: 1 }); effect(s, "crash"); impact(s, true);
     } else effect(s, "slap", { slot: (s.bossHits - 1) % 4 });
@@ -188,11 +226,12 @@ const QuickQuiz = () => {
     if (!s.acted || !r.type) { go(s, "idle"); return; }
     quickSave(r);
     s.result = r.type; go(s, "done"); // 先停一下，免得連點的手指誤按到結果頁的連結
+    playSound("cheer");
   };
   const start = () => {
     window.scrollTo(0, 0); g.current = Object.assign(fresh(), { phase: "card", tick: 2 });
     try { sessionStorage.removeItem("agd-quick-result"); } catch (e) { /* 無痕模式 */ }
-    if (quickVolume) quickVolume.gain.value = soundRef.current ? 1 : 0;
+    if (quickVolume) quickVolume.gain.value = soundRef.current ? QUICK_GAIN : 0;
     playSound("tick"); redraw();
   };
 
@@ -204,13 +243,17 @@ const QuickQuiz = () => {
       prev = now; raf = requestAnimationFrame(step);
       if (document.hidden || c.phase === "idle" || c.phase === "left") return;
       c.clock += dt;
-      c.fx = c.fx.filter((fx) => c.clock - fx.at < .5);
+      c.fx = c.fx.filter((fx) => c.clock - fx.at < (c.phase === "react" ? QUICK_SECONDS.react : .5));
       if (c.hit && c.clock - c.hit.at >= .45) c.hit = null;
       if (c.shake && c.clock - c.shake.at >= c.shake.duration) c.shake = null;
       if (c.phase === "title") { redraw(); return; }
       const paused = Math.min(c.freeze, dt); c.freeze -= paused;
       const gameDt = dt - paused;
       c.t += gameDt;
+      if (c.phase === "play" && !c.teacher) {
+        const count = Math.ceil([QUICK_SECONDS.question, QUICK_SECONDS.catch, QUICK_SECONDS.popup][c.stage] - c.t);
+        if (count >= 1 && count <= 3 && count !== c.tick) { c.tick = count; playSound("tick"); }
+      }
       if (c.phase === "card") {
         if (c.t >= QUICK_SECONDS.card) go(c, "play");
         else { const count = QUICK_SECONDS.card - Math.floor(c.t); if (count !== c.tick) { c.tick = count; playSound("tick"); } }
@@ -237,18 +280,18 @@ const QuickQuiz = () => {
         c.lane = lane[Math.floor(Math.random() * lane.length)];
         c.items.push({ id: ++c.id, kind, x: c.lane, y: -0.1 });
         c.lastDrop = c.t;
-        c.next = c.t + (rush ? .32 : .45);
+        c.next = c.t + (rush ? .32 : .4);
       }
       c.items = c.items.filter((it) => {
         const before = it.y; it.y += dt * .62 * (rush ? 1.35 : 1);
         if (before < .8 && it.y >= .8 && Math.abs(it.x - c.x) < .15 && !c.stun) {
           if (it.kind === "bomb") {
             c.stun = .7; c.combo = 0; c.headUntil = 0; c.hit = null;
-            effect(c, "boom", { x: it.x }); impact(c, false);
+            effect(c, "boom"); impact(c, false);
           } else {
             c.caught[it.kind] += 1; c.combo += 1; c.headUntil = c.t + .37;
-            c.hit = { x: it.x, at: c.clock, text: "+1" };
-            effect(c, c.bites++ % 2 ? "crunch" : "gulp", { x: it.x });
+            c.hit = { at: c.clock, text: "+1" };
+            effect(c, c.bites++ % 2 ? "crunch" : "gulp");
           }
           return false;
         }
@@ -257,24 +300,17 @@ const QuickQuiz = () => {
     };
     const tickPopup = (c) => {
       if (c.t >= QUICK_SECONDS.popup) { finishRef.current(); return; }
-      if (c.t >= 5) { if (!c.boss) { c.boss = true; c.popups = []; c.hit = null; c.fx = []; } return; }
+      if (c.t >= 5) { if (!c.boss) { c.boss = true; c.popups = []; c.hit = null; c.fx = []; playSound("grow"); } return; }
       if (c.t >= 1.8 && c.t < 2.9) {
-        if (!c.teacher) { c.teacher = true; c.teacherAt = c.t; c.teacherBonus = c.popped > 0; c.popups = []; c.fx = []; c.hit = null; }
+        if (!c.teacher) { c.teacher = true; c.teacherAt = c.t; c.teacherBonus = c.popped > 0; c.popups = []; c.fx = []; c.hit = null; playSound("teacher"); }
         return;
       }
       if (c.teacher) {
         c.teacher = false; c.fx = [];
         if (!c.teacherHit) { c.busyUntil = c.t + .6; if (c.teacherBonus) c.popped += 2; effect(c, "ding", { busy: true }); }
+        seedPopups(c);
       }
-      if (c.t >= c.popNext && c.popups.length < 4) {
-        // 6 個固定位置，彈窗不會互相蓋住；剛消掉的位置先空著
-        const used = c.popups.map((p) => p.slot).concat(c.hit ? [c.hit.slot] : []);
-        const free = [0, 1, 2, 3, 4, 5].filter((n) => !used.includes(n) && !c.fx.some((fx) => fx.slot === n));
-        if (!free.length) return;
-        const id = ++c.id;
-        c.popups.push({ id, slot: free[Math.floor(Math.random() * free.length)], text: QUICK_POPUPS[id % QUICK_POPUPS.length], alt: id % 2 });
-        c.popNext = c.t + 0.28;
-      }
+      if (c.t >= c.popNext && c.popups.length < 4) addPopup(c);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
@@ -338,28 +374,33 @@ const QuickQuiz = () => {
           <div className="qq-content">
 
           {s.phase === "title" && (
-            <div className="qq-center">
+            <div className="qq-center qq-title-page">
               <div className="qq-icons">{QUICK_KEYS.map((k) => <img key={k} src={quickFrame(k, frame)} alt="" />)}</div>
-              <h1 className="qq-title">你是哪一派？</h1>
-              <p>動畫派、遊戲派、美術派、跨域派，30 秒見真章。</p>
+              <div className="qq-plate qq-paper qq-title-copy">
+                <h1 className="qq-title">你是哪一派？</h1>
+                <p>動畫派、遊戲派、美術派、跨域派，30 秒見真章。</p>
+              </div>
               <button className="qq-plate qq-red qq-start" onClick={start}><span>開始玩</span></button>
-              <a href="#/quiz/start">不想趕時間？玩 8 題完整版 →</a>
+              <div className="qq-plate qq-paper qq-link-copy"><a href="#/quiz/start">不想趕時間？玩 8 題完整版 →</a></div>
             </div>
           )}
 
           {s.phase === "idle" && (
-            <div className="qq-center">
+            <div className="qq-center qq-title-page">
               <img className="qq-ghost" src={QUICK_IMG + "ghost.png"} alt="" />
-              <h1 className="qq-title">你還沒出手！</h1>
-              <p>剛剛沒有收到任何操作，再來一次吧。</p>
+              <div className="qq-plate qq-paper qq-title-copy">
+                <h1 className="qq-title">你還沒出手！</h1>
+                <p>你剛剛是不是在滑手機？再來一次。</p>
+              </div>
               <button className="qq-plate qq-red qq-start" onClick={start}><span>再玩一次</span></button>
-              <a href="#/quiz/start">不想趕時間？玩 8 題完整版 →</a>
+              <div className="qq-plate qq-paper qq-link-copy"><a href="#/quiz/start">不想趕時間？玩 8 題完整版 →</a></div>
             </div>
           )}
 
           {s.phase === "card" && (
             <div className="qq-center">
               <div className="qq-plate qq-yellow qq-card">
+                {s.stage === 2 && <p className="qq-catch-comment">{quickCatchComment(s.caught.reduce((a, b) => a + b, 0))}</p>}
                 <h2>{QUICK_STAGE[s.stage].title}</h2>
                 <p>{QUICK_STAGE[s.stage].how}</p>
                 <div className="qq-count">{Math.max(1, QUICK_SECONDS.card - Math.floor(s.t))}</div>
@@ -385,7 +426,12 @@ const QuickQuiz = () => {
                 {QUICK_Q[s.q].a.map((o, i) => (
                   <button key={i} className={"qq-plate " + (i ? "qq-yellow" : "qq-blue")} disabled={reacting} style={{ gridColumn: i + 1, gridRow: 1, visibility: reacting && i !== s.selected ? "hidden" : undefined }} onClick={() => answer(o.k)} onKeyDown={noRepeat}><span>{o.t}</span></button>
                 ))}
-                {reacting && s.fx.map((fx) => fxImage(fx, { gridColumn: fx.slot + 1, gridRow: 1 }))}
+                {reacting && (
+                  <div className="qq-react-slot" style={{ gridColumn: s.selected < 0 ? "1 / -1" : s.selected === 0 ? 2 : 1, gridRow: 1 }}>
+                    <img className="qq-react-art" src={s.selected < 0 ? QUICK_IMG + "ghost.png" : quickFrame(QUICK_KEYS[QUICK_Q[s.q].a[s.selected].k], frame)} alt="" />
+                    {s.fx.map((fx) => fxImage(fx))}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -400,10 +446,10 @@ const QuickQuiz = () => {
                   <img key={it.id} className="qq-item" src={quickFrame(it.kind === "bomb" ? "bomb" : QUICK_KEYS[it.kind], frame)} alt="" draggable="false" style={{ left: it.x * 100 + "%", top: it.y * 100 + "%" }} />
                 ))}
                 {left <= 3 && <b className="qq-deadline">死線到了！</b>}
-                {s.combo >= 3 && <b className="qq-combo"><span>神之一口！</span><span>×{s.combo}</span></b>}
+                {s.combo >= 3 && <b key={s.combo} className="qq-combo"><span>神之一口！</span><span>×{s.combo}</span></b>}
                 <img className="qq-head" src={`${QUICK_IMG}head-${head}.png`} alt="" draggable="false" style={{ left: s.x * 100 + "%" }} />
-                {s.hit && <b key={s.fxId} className="qq-hit" style={{ left: s.hit.x * 100 + "%" }}>{s.hit.text}</b>}
-                {s.fx.map((fx) => fxImage(fx, { left: Math.max(18, Math.min(82, fx.x * 100)) + "%" }))}
+                {s.hit && <b key={s.fxId} className="qq-hit" style={{ left: s.x * 100 + "%" }}>{s.hit.text}</b>}
+                {s.fx.slice(-1).map((fx) => fxImage(fx, { left: (s.x * 100 + (s.x < .5 ? 30 : -30)) + "%" }))}
               </div>
             </React.Fragment>
           )}
@@ -419,20 +465,20 @@ const QuickQuiz = () => {
                   </div>
                 ) : s.t >= 5 ? (
                   <button className="qq-boss" onClick={tapBoss} onKeyDown={noRepeat} style={{ "--qq-boss-ratio": bossRatio }}>
-                    <img className="qq-boss-art" src={`${QUICK_IMG}boss-${s.bossHits >= 7 ? "b" : "a"}.png`} alt="" onLoad={(e) => { const { naturalWidth, naturalHeight } = e.currentTarget; if (naturalHeight) setBossRatio(naturalWidth / naturalHeight); }} />
-                    <span className="qq-boss-text">{QUICK_BOSS[Math.min(4, Math.floor(s.bossHits / 2))]}</span>
-                    {s.fx.map((fx) => fxImage(fx, { left: `${fx.slot % 2 ? 72 : 28}%`, top: `${fx.slot < 2 ? 8 : 22}%` }))}
+                    <img className="qq-boss-art" src={`${QUICK_IMG}boss-${s.bossHits >= 7 || s.clock < s.bossHitUntil ? "b" : "a"}.png`} alt="" onLoad={(e) => { const { naturalWidth, naturalHeight } = e.currentTarget; if (naturalHeight) setBossRatio(naturalWidth / naturalHeight); }} />
+                    <span className="qq-boss-text">{QUICK_BOSS[Math.min(4, Math.floor(s.bossHits * QUICK_BOSS.length / 8))]}</span>
+                    {s.fx.map((fx) => fxImage(fx, { left: `${fx.slot % 2 ? 88 : 12}%`, top: `${fx.slot < 2 ? 10 : 90}%` }))}
                   </button>
                 ) : s.teacher ? (
                   <button className="qq-teacher" onClick={tapTeacher} onKeyDown={noRepeat}>
-                    <img src={QUICK_IMG + "teacher.png"} alt="" />
-                    <b>{s.teacherHit ? "老師：你很閒？" : "老師來了，先別動！"}</b>
+                    <img src={quickFrame("teacher", s.teacherHit ? "b" : "a")} alt="" />
+                    <b className="qq-plate qq-paper">{s.teacherHit ? "老師：你很閒喔？" : "老師來了，先別動！"}</b>
                     {s.fx.map((fx) => fxImage(fx))}
                   </button>
                 ) : (
                   <React.Fragment>
-                    {s.t < s.busyUntil && <div className="qq-busy"><b>裝忙成功！</b>{s.fx.filter((fx) => fx.busy).map((fx) => fxImage(fx))}</div>}
                     <div className="qq-popups">
+                      {s.t < s.busyUntil && <div className="qq-busy"><b className="qq-plate qq-paper">裝忙成功！</b>{s.fx.filter((fx) => fx.busy).map((fx) => fxImage(fx))}</div>}
                       {s.popups.map((p) => (
                         <button key={p.id} className={"qq-plate " + (p.alt ? "qq-pop-y" : "qq-pop-w")} style={{ gridColumn: (p.slot % 2) + 1, gridRow: Math.floor(p.slot / 2) + 1 }}
                           onClick={() => pop(p.id)} onKeyDown={noRepeat}><span>{p.text}</span></button>
@@ -452,4 +498,4 @@ const QuickQuiz = () => {
     </section>
   );
 };
-Object.assign(window, { QuickQuiz, QuickBadge });
+Object.assign(window, { QuickQuiz, QuickBadge, quickVoice });

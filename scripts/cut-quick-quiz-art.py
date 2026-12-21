@@ -6,11 +6,12 @@ from scipy import ndimage
 from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
+V4 = {"elems", "cast", "boss", "teacher"}  # 第三版重畫的表；底板與狀聲詞沿用 v2
 
 
 def key(name):
     """洋紅底轉透明：依洋紅成分算透明度，再把混進邊緣的洋紅扣掉"""
-    a = np.asarray(Image.open(os.path.join(src, f"v3-{name}.png")).convert("RGB")).astype(float)
+    a = np.asarray(Image.open(os.path.join(src, ("v4/" if name in V4 else "v2/v3-") + name + ".png")).convert("RGB")).astype(float)
     bg = a[:8, :8].reshape(-1, 3).mean(0)
     m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
     full = min(bg[0], bg[2]) - bg[1]
@@ -80,11 +81,16 @@ if want("cast"):
     c = grid(key("cast"), 4, 2)
     save(dict(zip(["head-wait", "head-bite", "head-chew", "head-burnt"], c[:4])), 260)
     save({"bomb-a": c[4], "bomb-b": c[5]}, 176)
-    save({"teacher": c[6]}, 360)
     save({"ghost": c[7]}, 240)
 if want("boss"):
     c = grid(key("boss"), 2, 1)
     save({"boss-a": c[0], "boss-b": c[1]}, 480)
+if want("teacher"):
+    c = grid(key("teacher"), 2, 1)
+    save({"teacher-a": c[0], "teacher-b": c[1]}, 400)
+if want("bg"):  # 背景不去背，只縮小、轉檔
+    for n in ["title", "catch", "popup"]:
+        Image.open(os.path.join(src, "v4", f"bg-{n}.png")).convert("RGB").resize((900, 900), Image.LANCZOS).save(os.path.join(out, f"bg-{n}.jpg"), quality=78, optimize=True)
 if want("plates"):
     a = key("plates")
     count = (a[..., 3] > 40).sum(axis=0)
