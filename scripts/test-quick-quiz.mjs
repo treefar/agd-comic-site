@@ -31,7 +31,10 @@ eq("四題都答不是幽靈", run([0, 2, 2, 0], [1, 1, 1, 1], 0).badge, "steady
 eq("幾乎沒動才是幽靈", run([null, null, null, null], [1, 0, 0, 0], 0).badge, "ghost");
 eq("幽靈也有派別", run([null, null, null, null], [1, 0, 0, 0], 0).type, "anim");
 eq("完全沒動不給派別", run([null, null, null, null], [0, 0, 0, 0], 0).type, null);
-eq("手速徽章", run([0, 2, 2, 0], [0, 0, 0, 0], 12).badge, "hands");
+eq("13 下尚未達手速門檻", run([0, 2, 2, 0], [0, 0, 0, 0], 13).badge, "steady");
+eq("14 下達手速門檻", run([0, 2, 2, 0], [0, 0, 0, 0], 14).badge, "hands");
+eq("倒數與關卡時間", JSON.stringify(M.QUICK_SECONDS), JSON.stringify({ card: 2, question: 4, react: 0.8, catch: 9, popup: 8 }));
+eq("每個選項都有吐槽", M.QUICK_Q.every((q) => q.a.every((o) => typeof o.r === "string" && o.r.length > 0)), true);
 eq("直覺徽章", run([0, 2, 2, 0], [0, 0, 0, 0], 5, 1.2).badge, "instinct");
 // 16 種作答組合都要有結果，且四派都測得到
 const seen = {};
@@ -40,10 +43,15 @@ eq("16 種組合涵蓋四派", M.QUICK_KEYS.every((k) => seen[k]), true);
 // 掉落順序：每一袋都是四種各一加一顆炸彈
 for (let i = 0; i < 10; i++) { const b = M.quickBag(); if (i < 10) console.log("掉落樣本", b.join(" ")); eq("袋子內容", [...b].map(String).sort().join(), "0,1,2,3,bomb"); }
 // 圖檔與三語文案
-for (const f of [...M.QUICK_KEYS, "bomb", "basket", "ghost", "burst", "plate-yellow", "plate-blue", "plate-paper", "plate-red", "popup-white", "popup-yellow"])
+const frames = [...M.QUICK_KEYS, "bomb"].flatMap((k) => [`${k}-a`, `${k}-b`]);
+const effects = ["zh", "en", "ja"].flatMap((lang) => ["gulp", "crunch", "boom", "slap", "crash", "swish", "pfft", "ding"].map((name) => `sfx-${lang}-${name}`));
+for (const f of [...frames, ...effects, "head-wait", "head-bite", "head-chew", "head-burnt", "teacher", "ghost", "burst", "boss-a", "boss-b", "plate-yellow", "plate-blue", "plate-paper", "plate-red", "popup-white", "popup-yellow"])
   if (!existsSync(join(root, "images/quiz/quick", f + ".png"))) fails.push("缺圖 " + f);
 const jsx = readFileSync(join(root, "quick-quiz.jsx"), "utf8");
-const words = [...M.QUICK_Q.flatMap((q) => [q.q, ...q.a.map((o) => o.t)]), ...M.QUICK_POPUPS, ...[...jsx.matchAll(/(?:name|line|title|how): "([^"]+)"/g)].map((m) => m[1])];
+const words = [...M.QUICK_Q.flatMap((q) => [q.q, ...q.a.flatMap((o) => [o.t, o.r])]), ...M.QUICK_POPUPS, ...[...jsx.matchAll(/(?:name|line|title|how): "([^"]+)"/g)].map((m) => m[1]),
+  "發呆也是一種選擇。", "神之一口！", "死線到了！", "老師來了，先別動！", "老師：你很閒？", "裝忙成功！",
+  "確定要關閉嗎？", "真的確定？", "你再想一下嘛！", "那我走囉？", "騙你的！", "音效：開", "音效：關",
+  "啊姆！", "喀滋！", "碰！", "啪！", "轟！", "唰！", "噗！", "噔！"];
 for (const f of ["data/en/ui.json", "data/ja/messages.json"]) { const d = JSON.parse(readFileSync(join(root, f), "utf8")); for (const w of words) if (!d[w]) fails.push(`${f} 缺「${w}」`); }
 
 if (fails.length) { console.error("FAIL\n" + fails.join("\n")); process.exit(1); }

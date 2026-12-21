@@ -1,13 +1,13 @@
 // 30 秒快閃測驗：題目與計分（純資料與純函式，不碰畫面，scripts/test-quick-quiz.mjs 直接測這一支）
 // 派別順序與 pages.jsx 的 QUIZ_KEYS 相同：0 動畫派、1 遊戲派、2 美術派、3 跨域派
 const QUICK_KEYS = ["anim", "game", "art", "cross"];
-const QUICK_SECONDS = { question: 4, catch: 10, popup: 7 };
+const QUICK_SECONDS = { card: 2, question: 4, react: 0.8, catch: 9, popup: 8 };
 // 4 題共 8 個選項，每一派剛好出現 2 次，機會均等
 const QUICK_Q = [
-  { q: "明天要交作業，你還沒開始", a: [{ t: "腦中已經播完成品了", k: 0 }, { t: "拆成小關卡，一關一關打", k: 1 }] },
-  { q: "組員想把主角改成「會噴火的倉鼠」", a: [{ t: "馬上畫一張給他看", k: 2 }, { t: "用 AR 讓牠站到桌上", k: 3 }] },
-  { q: "選一種超能力來做作品", a: [{ t: "一秒畫出神級背景", k: 2 }, { t: "程式永遠沒有 Bug", k: 1 }] },
-  { q: "軟體突然閃退，剛剛沒存檔", a: [{ t: "當場重演一遍給大家看", k: 0 }, { t: "做個會自動存檔的小工具", k: 3 }] },
+  { q: "明天要交作業，你還沒開始", a: [{ t: "腦中已經播完成品了", k: 0, r: "檔案呢？還在腦中。" }, { t: "拆成小關卡，一關一關打", k: 1, r: "第一關：打開電腦。卡關。" }] },
+  { q: "組員想把主角改成「會噴火的倉鼠」", a: [{ t: "馬上畫一張給他看", k: 2, r: "倉鼠很滿意，組長沒有。" }, { t: "用 AR 讓牠站到桌上", k: 3, r: "牠現在不肯下來了。" }] },
+  { q: "選一種超能力來做作品", a: [{ t: "一秒畫出神級背景", k: 2, r: "背景太強，主角沒人看。" }, { t: "程式永遠沒有 Bug", k: 1, r: "這已經是奇幻片了。" }] },
+  { q: "軟體突然閃退，剛剛沒存檔", a: [{ t: "當場重演一遍給大家看", k: 0, r: "大家鼓掌，檔案還是沒了。" }, { t: "做個會自動存檔的小工具", k: 3, r: "小工具也閃退了。" }] },
 ];
 const QUICK_POPUPS = ["還沒存檔！", "靈感斷線", "字太小！", "還沒吃飯", "老師走過來了", "更新要重開機", "群組 99+", "電量剩 1%"];
 
@@ -23,7 +23,7 @@ const quickResult = ({ answers, caught, popped, avg }) => {
   const last = [...picked].reverse().find((k) => tied.includes(k));
   const type = QUICK_KEYS[last === undefined ? tied[0] : last];
   // 搞笑徽章只是附加，不影響派別
-  const badge = picked.length <= 1 && popped === 0 ? "ghost" : popped >= 12 ? "hands" : avg !== null && avg <= 1.5 ? "instinct" : "steady";
+  const badge = picked.length <= 1 && popped === 0 ? "ghost" : popped >= 14 ? "hands" : avg !== null && avg <= 1.5 ? "instinct" : "steady";
   return { type, score, badge };
 };
 

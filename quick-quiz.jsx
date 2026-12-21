@@ -9,10 +9,62 @@ const QUICK_BADGE = {
 };
 const QUICK_STAGE = [
   { title: "快問快答", how: "4 題二選一，每題 4 秒，憑直覺選" },
-  { title: "搶接元素", how: "左右拖曳籃子，接想要的，閃開炸彈" },
-  { title: "消滅彈窗", how: "看到彈窗就點掉，越多越好" },
+  { title: "餵飽組員", how: "左右拖曳，讓他吃到靈感，別吃到炸彈" },
+  { title: "彈窗大暴走", how: "看到彈窗就拍掉，老師來了先別動" },
 ];
 const QUICK_NAMES = ["動畫派", "遊戲派", "美術派", "跨域派"];
+const QUICK_BOSS = ["確定要關閉嗎？", "真的確定？", "你再想一下嘛！", "那我走囉？", "騙你的！"];
+const QUICK_FX = { gulp: "啊姆！", crunch: "喀滋！", boom: "碰！", slap: "啪！", crash: "轟！", swish: "唰！", pfft: "噗！", ding: "噔！" };
+const quickFxSrc = (name) => `${QUICK_IMG}sfx-${siteLanguage}-${name}.png`;
+const quickFrame = (kind, frame) => `${QUICK_IMG}${kind}-${frame}.png`;
+const quickPreload = () => [
+  ...[...QUICK_KEYS, "bomb"].flatMap((kind) => [quickFrame(kind, "a"), quickFrame(kind, "b")]),
+  ...["head-wait", "head-bite", "head-chew", "head-burnt", "teacher", "ghost", "burst", "boss-a", "boss-b", "plate-yellow", "plate-blue", "plate-paper", "plate-red", "popup-white", "popup-yellow"].map((name) => QUICK_IMG + name + ".png"),
+  ...Object.keys(QUICK_FX).map(quickFxSrc),
+].map((src) => { const img = new Image(); img.src = src; return img; });
+
+let quickAudio, quickVolume, quickLimiter;
+const quickSoundAt = {};
+// 共用輸出限幅，連拍時的混音峰值也不超過 0.2。
+const quickSound = (name) => {
+  try {
+    const now = performance.now();
+    if (now - (quickSoundAt[name] ?? -Infinity) < 40) return;
+    quickSoundAt[name] = now;
+    if (!quickAudio) {
+      quickAudio = new (window.AudioContext || window.webkitAudioContext)();
+      quickLimiter = quickAudio.createWaveShaper();
+      quickLimiter.curve = new Float32Array([-0.2, 0, 0.2]);
+      quickVolume = quickAudio.createGain();
+      quickLimiter.connect(quickVolume).connect(quickAudio.destination);
+    }
+    const ctx = quickAudio;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const [from, to, length, wave, noise] = {
+      swish: [900, 260, .16, "triangle", .3], gulp: [240, 90, .18, "sine", 0],
+      crunch: [180, 110, .13, "triangle", .8], boom: [100, 35, .32, "sine", .8],
+      slap: [520, 140, .09, "triangle", .75], crash: [170, 35, .42, "sawtooth", .9],
+      pfft: [220, 75, .19, "triangle", .55], ding: [660, 990, .24, "sine", 0],
+      tick: [630, 420, .06, "sine", 0],
+    }[name];
+    const t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    gain.gain.setValueAtTime(.65, t);
+    gain.gain.exponentialRampToValueAtTime(.001, t + length);
+    osc.connect(gain).connect(quickLimiter);
+    osc.start(t); osc.stop(t + length);
+    if (noise) {
+      const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
+      const samples = buf.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 2 * noise;
+      const source = ctx.createBufferSource(); source.buffer = buf;
+      const filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 2400;
+      source.connect(filter).connect(quickLimiter); source.start(t);
+    }
+  } catch (e) { /* 音效不可用時靜音 */ }
+};
 
 const quickLoad = () => { try { return JSON.parse(window.sessionStorage.getItem("agd-quick-result")); } catch (e) { return null; } };
 const quickSave = (v) => { try { window.sessionStorage.setItem("agd-quick-result", JSON.stringify(v)); } catch (e) { /* 無痕模式存不了就不顯示徽章 */ } };
@@ -27,7 +79,7 @@ const QuickBadge = ({ type }) => {
       <div className="qq-badge">
         <div className="qq-badge-pic">
           <img src={QUICK_IMG + (r.badge === "ghost" ? "ghost" : "burst") + ".png"} alt="" />
-          {r.badge !== "ghost" && <img src={`${QUICK_IMG}${type}.png`} alt="" />}
+          {r.badge !== "ghost" && <img src={`${QUICK_IMG}${type}-a.png`} alt="" />}
         </div>
         <div className="qq-badge-text">
           <div className="qq-badge-tag">隱藏徽章</div>
@@ -53,34 +105,96 @@ const QuickQuiz = () => {
     return () => { window.removeEventListener("resize", fit); seen.disconnect(); };
   }, []);
   const g = React.useRef(null);
-  const fresh = () => ({ phase: "title", stage: 0, t: 0, q: 0, answers: [], times: [], caught: [0, 0, 0, 0], items: [], bag: [], next: 0, id: 0, x: 0.5, keys: 0, hit: null, stun: 0, popups: [], popped: 0, popNext: 0 });
+  const fresh = () => ({
+    phase: "title", stage: 0, t: 0, clock: 0, tick: 0, acted: false,
+    q: 0, answers: [], times: [], selected: -1, questionLeft: 0,
+    caught: [0, 0, 0, 0], items: [], bag: [], next: 0, lastDrop: -Infinity, id: 0,
+    x: .5, keys: 0, stun: 0, headUntil: 0, combo: 0, bites: 0,
+    popups: [], popped: 0, popNext: 0, teacher: false, teacherAt: 0,
+    teacherHit: false, teacherBonus: false, busyUntil: 0, boss: false, bossHits: 0, crashLeft: 0,
+    hit: null, fx: [], fxId: 0, freeze: 0, shake: null,
+  });
   if (!g.current) g.current = fresh();
   const s = g.current;
+  const [sound, setSound] = React.useState(() => { try { return localStorage.getItem("agd-quick-sound") !== "off"; } catch (e) { return true; } });
+  const soundRef = React.useRef(sound); soundRef.current = sound;
+  const motion = React.useRef(false);
+  const [bossRatio, setBossRatio] = React.useState(4 / 3);
+  React.useEffect(() => {
+    const loaded = quickPreload();
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => { motion.current = query.matches; redraw(); };
+    update(); query.addEventListener("change", update);
+    return () => { query.removeEventListener("change", update); loaded.length = 0; };
+  }, []);
+  const toggleSound = () => {
+    const next = !soundRef.current; soundRef.current = next; setSound(next);
+    try { localStorage.setItem("agd-quick-sound", next ? "on" : "off"); } catch (e) { /* 無痕模式 */ }
+    if (quickVolume) quickVolume.gain.value = next ? 1 : 0;
+    if (!next) { try { navigator.vibrate?.(0); } catch (e) { /* 不支援震動 */ } }
+    else quickSound("tick");
+  };
+  const playSound = (name) => { if (soundRef.current) quickSound(name); };
+  const effect = (c, name, position = {}) => {
+    c.fx = [...c.fx, { id: ++c.fxId, name, at: c.clock, ...position }].slice(-3);
+    playSound(name);
+  };
+  const impact = (c, big) => {
+    c.freeze = big ? .1 : .08;
+    c.shake = { at: c.clock, duration: big ? .32 : .22, peak: big ? 1.1 : .6 };
+    if (soundRef.current) { try { navigator.vibrate?.(big ? [40, 30, 80] : 60); } catch (e) { /* 不支援震動 */ } }
+  };
 
-  const go = (phase, stage) => { s.phase = phase; if (stage !== undefined) s.stage = stage; s.t = 0; s.hit = null; };
+  const go = (c, phase, stage) => {
+    c.phase = phase; if (stage !== undefined) c.stage = stage;
+    c.t = 0; c.hit = null; c.fx = []; c.keys = 0; c.tick = 0;
+  };
   const answer = (k) => {
     if (s.phase !== "play" || s.stage !== 0) return;
     s.answers.push(k);
-    if (k !== null) s.times.push(s.t);
-    s.q += 1; s.t = 0;
-    if (s.q >= QUICK_Q.length) go("card", 1);
+    if (k !== null) { s.times.push(s.t); s.acted = true; }
+    s.selected = QUICK_Q[s.q].a.findIndex((o) => o.k === k);
+    s.questionLeft = Math.max(0, QUICK_SECONDS.question - s.t);
+    go(s, "react");
+    effect(s, k === null ? "pfft" : "swish", { slot: s.selected === 0 ? 1 : 0 });
     redraw();
   };
   const pop = (id) => {
+    if (s.phase !== "play" || s.stage !== 2 || s.teacher || s.t >= 5) return;
     const p = s.popups.find((v) => v.id === id);
     if (!p) return;
     s.popups = s.popups.filter((v) => v.id !== id);
-    s.popped += 1; s.hit = { slot: p.slot, at: s.t, text: "+1" };
+    s.acted = true; s.popped += 1; s.hit = { slot: p.slot, at: s.clock, text: "+1" };
+    effect(s, "slap", { slot: p.slot });
+    redraw();
+  };
+  const tapTeacher = () => {
+    if (s.phase !== "play" || !s.teacher || s.teacherHit || s.t - s.teacherAt < .25) return;
+    s.acted = true; s.teacherHit = true; s.popped = Math.max(0, s.popped - 1);
+    effect(s, "pfft"); redraw();
+  };
+  const tapBoss = () => {
+    if (s.phase !== "play" || s.t < 5 || s.t >= QUICK_SECONDS.popup || s.bossHits >= 10) return;
+    s.acted = true; s.bossHits += 1;
+    if (s.bossHits === 10) {
+      s.crashLeft = Math.max(0, QUICK_SECONDS.popup - s.t);
+      s.popped += 3; go(s, "crash"); effect(s, "slap", { slot: 1 }); effect(s, "crash"); impact(s, true);
+    } else effect(s, "slap", { slot: (s.bossHits - 1) % 4 });
     redraw();
   };
   const finish = () => {
     const avg = s.times.length ? s.times.reduce((a, b) => a + b, 0) / s.times.length : null;
     const r = quickResult({ answers: s.answers, caught: s.caught, popped: s.popped, avg });
-    if (!r.type) { go("idle"); return; }
+    if (!s.acted || !r.type) { go(s, "idle"); return; }
     quickSave(r);
-    s.result = r.type; go("done"); // 先停一下，免得連點的手指誤按到結果頁的連結
+    s.result = r.type; go(s, "done"); // 先停一下，免得連點的手指誤按到結果頁的連結
   };
-  const start = () => { window.scrollTo(0, 0); g.current = Object.assign(fresh(), { phase: "card" }); redraw(); };
+  const start = () => {
+    window.scrollTo(0, 0); g.current = Object.assign(fresh(), { phase: "card", tick: 2 });
+    try { sessionStorage.removeItem("agd-quick-result"); } catch (e) { /* 無痕模式 */ }
+    if (quickVolume) quickVolume.gain.value = soundRef.current ? 1 : 0;
+    playSound("tick"); redraw();
+  };
 
   // 每一格最多只算 0.05 秒：切到別的分頁時畫面會停，回來接著玩，不會偷跑時間
   React.useEffect(() => {
@@ -88,31 +202,54 @@ const QuickQuiz = () => {
     const step = (now) => {
       const c = g.current, dt = Math.min((now - prev) / 1000, 0.05);
       prev = now; raf = requestAnimationFrame(step);
-      if (c.phase !== "card" && c.phase !== "play" && c.phase !== "done") return;
-      c.t += dt;
-      if (c.phase === "card") { if (c.t >= 3) { c.phase = "play"; c.t = 0; } }
+      if (document.hidden || c.phase === "idle" || c.phase === "left") return;
+      c.clock += dt;
+      c.fx = c.fx.filter((fx) => c.clock - fx.at < .5);
+      if (c.hit && c.clock - c.hit.at >= .45) c.hit = null;
+      if (c.shake && c.clock - c.shake.at >= c.shake.duration) c.shake = null;
+      if (c.phase === "title") { redraw(); return; }
+      const paused = Math.min(c.freeze, dt); c.freeze -= paused;
+      const gameDt = dt - paused;
+      c.t += gameDt;
+      if (c.phase === "card") {
+        if (c.t >= QUICK_SECONDS.card) go(c, "play");
+        else { const count = QUICK_SECONDS.card - Math.floor(c.t); if (count !== c.tick) { c.tick = count; playSound("tick"); } }
+      }
       else if (c.phase === "done") { if (c.t >= 1.1) { c.phase = "left"; window.location.hash = "#/quiz/" + c.result; } return; }
+      else if (c.phase === "react") {
+        if (c.t >= QUICK_SECONDS.react) { c.q += 1; go(c, c.q === QUICK_Q.length ? "card" : "play", c.q === QUICK_Q.length ? 1 : 0); }
+      }
+      else if (c.phase === "crash") { if (c.t >= .7) finishRef.current(); }
       else if (c.stage === 0) { if (c.t >= QUICK_SECONDS.question) { answerRef.current(null); return; } }
-      else if (c.stage === 1) tickCatch(c, dt);
+      else if (c.stage === 1) tickCatch(c, gameDt);
       else tickPopup(c);
       redraw();
     };
     const tickCatch = (c, dt) => {
-      if (c.t >= QUICK_SECONDS.catch) { c.phase = "card"; c.stage = 2; c.t = 0; c.hit = null; return; }
-      if (c.keys) c.x = Math.max(0.12, Math.min(0.88, c.x + c.keys * dt * 1.1));
+      if (c.t >= QUICK_SECONDS.catch) { go(c, "card", 2); return; }
+      if (c.keys) c.x = Math.max(0.15, Math.min(0.85, c.x + c.keys * dt * 1.1));
       c.stun = Math.max(0, c.stun - dt);
-      if (c.t >= c.next && c.t < QUICK_SECONDS.catch - 1.4) {
+      const rush = c.t >= QUICK_SECONDS.catch - 3;
+      if (rush) c.next = Math.min(c.next, c.lastDrop + .32);
+      if (c.t >= c.next && c.t < QUICK_SECONDS.catch - (rush ? 1.1 : 1.4)) {
         if (!c.bag.length) c.bag = quickBag();
         const kind = c.bag.pop(), lane = [0.12, 0.31, 0.5, 0.69, 0.88].filter((v) => v !== c.lane);
         c.lane = lane[Math.floor(Math.random() * lane.length)];
         c.items.push({ id: ++c.id, kind, x: c.lane, y: -0.1 });
-        c.next = c.t + 0.45;
+        c.lastDrop = c.t;
+        c.next = c.t + (rush ? .32 : .45);
       }
       c.items = c.items.filter((it) => {
-        const before = it.y; it.y += dt * 0.62;
-        if (before < 0.8 && it.y >= 0.8 && Math.abs(it.x - c.x) < 0.15 && !c.stun) {
-          if (it.kind === "bomb") { c.stun = 0.7; c.hit = { x: it.x, at: c.t, text: "碰！", bad: true }; }
-          else { c.caught[it.kind] += 1; c.hit = { x: it.x, at: c.t, text: "+1" }; }
+        const before = it.y; it.y += dt * .62 * (rush ? 1.35 : 1);
+        if (before < .8 && it.y >= .8 && Math.abs(it.x - c.x) < .15 && !c.stun) {
+          if (it.kind === "bomb") {
+            c.stun = .7; c.combo = 0; c.headUntil = 0; c.hit = null;
+            effect(c, "boom", { x: it.x }); impact(c, false);
+          } else {
+            c.caught[it.kind] += 1; c.combo += 1; c.headUntil = c.t + .37;
+            c.hit = { x: it.x, at: c.clock, text: "+1" };
+            effect(c, c.bites++ % 2 ? "crunch" : "gulp", { x: it.x });
+          }
           return false;
         }
         return it.y < 1.1;
@@ -120,10 +257,20 @@ const QuickQuiz = () => {
     };
     const tickPopup = (c) => {
       if (c.t >= QUICK_SECONDS.popup) { finishRef.current(); return; }
+      if (c.t >= 5) { if (!c.boss) { c.boss = true; c.popups = []; c.hit = null; c.fx = []; } return; }
+      if (c.t >= 1.8 && c.t < 2.9) {
+        if (!c.teacher) { c.teacher = true; c.teacherAt = c.t; c.teacherBonus = c.popped > 0; c.popups = []; c.fx = []; c.hit = null; }
+        return;
+      }
+      if (c.teacher) {
+        c.teacher = false; c.fx = [];
+        if (!c.teacherHit) { c.busyUntil = c.t + .6; if (c.teacherBonus) c.popped += 2; effect(c, "ding", { busy: true }); }
+      }
       if (c.t >= c.popNext && c.popups.length < 4) {
         // 6 個固定位置，彈窗不會互相蓋住；剛消掉的位置先空著
         const used = c.popups.map((p) => p.slot).concat(c.hit ? [c.hit.slot] : []);
-        const free = [0, 1, 2, 3, 4, 5].filter((n) => !used.includes(n));
+        const free = [0, 1, 2, 3, 4, 5].filter((n) => !used.includes(n) && !c.fx.some((fx) => fx.slot === n));
+        if (!free.length) return;
         const id = ++c.id;
         c.popups.push({ id, slot: free[Math.floor(Math.random() * free.length)], text: QUICK_POPUPS[id % QUICK_POPUPS.length], alt: id % 2 });
         c.popNext = c.t + 0.28;
@@ -138,40 +285,61 @@ const QuickQuiz = () => {
   React.useEffect(() => {
     const down = (e) => {
       const c = g.current;
-      if (c.phase !== "play" || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (c.phase === "react") { e.preventDefault(); return; }
+      if (c.phase !== "play") return;
       const dir = e.key === "ArrowLeft" ? 0 : 1;
       if (c.stage === 0) { if (!e.repeat) answerRef.current(QUICK_Q[c.q].a[dir].k); e.preventDefault(); }
-      else if (c.stage === 1) { c.keys = dir ? 1 : -1; e.preventDefault(); }
+      else if (c.stage === 1) { c.acted = true; c.keys = dir ? 1 : -1; e.preventDefault(); }
     };
     const up = () => { g.current.keys = 0; };
-    window.addEventListener("keydown", down); window.addEventListener("keyup", up);
-    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+    window.addEventListener("keydown", down); window.addEventListener("keyup", up); window.addEventListener("blur", up);
+    document.addEventListener("visibilitychange", up);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", up); document.removeEventListener("visibilitychange", up); };
   }, []);
 
   const move = (e) => {
-    if (s.phase !== "play" || s.stage !== 1 || !field.current) return;
+    if (s.phase !== "play" || s.stage !== 1 || !field.current || s.freeze) return;
     const r = field.current.getBoundingClientRect();
-    s.x = Math.max(0.12, Math.min(0.88, (e.clientX - r.left) / r.width));
+    s.acted = true;
+    s.x = Math.max(0.15, Math.min(0.85, (e.clientX - r.left) / r.width));
   };
 
-  const playing = s.phase === "play";
+  const reacting = s.phase === "react", crashing = s.phase === "crash";
+  const playing = s.phase === "play" || reacting || crashing;
   const limit = [QUICK_SECONDS.question, QUICK_SECONDS.catch, QUICK_SECONDS.popup][s.stage];
-  const left = Math.max(0, limit - s.t);
-  const hitOn = s.hit && s.t - s.hit.at < 0.45;
+  const left = reacting ? s.questionLeft : crashing ? s.crashLeft : Math.max(0, limit - s.t);
+  const frame = motion.current || Math.floor(s.clock / .18) % 2 === 0 ? "a" : "b";
+  const head = s.stun ? "burnt" : s.t < s.headUntil ? (s.headUntil - s.t > .25 ? "bite" : "chew") : "wait";
+  const noRepeat = (e) => { if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); };
+  const fxImage = (fx, style = {}) => (
+    <span key={fx.id} className={`qq-effect qq-effect-${fx.name}`} style={{ ...style, "--qq-tilt": `${(fx.id * 8 % 21) - 10}deg` }}>
+      <img className="qq-fx" src={quickFxSrc(fx.name)} alt="" />
+      <span className="qq-sr" role="status">{QUICK_FX[fx.name]}</span>
+    </span>
+  );
+  let shakeStyle;
+  if (s.shake && !motion.current) {
+    const age = s.clock - s.shake.at, envelope = Math.max(0, 1 - age / s.shake.duration) ** 2 * s.shake.peak;
+    shakeStyle = { transform: `translate(${Math.sin(age * 2 * Math.PI * 9) * envelope * .6}vh, ${Math.sin(age * 2 * Math.PI * 11) * envelope * .8}vh)` }; // 全遊戲框果汁
+  }
 
   return (
     <section className="chapter qq-chapter">
       <div className="container">
         <BackBar />
         <div className="qq-box" ref={box} data-no-fx="true" data-no-splat="true">
+          <div className="qq-inner" style={shakeStyle}>
           <div className="qq-top">
             <b>{s.phase === "title" || s.phase === "idle" ? "30 秒快閃測驗" : QUICK_STAGE[s.stage].title}</b>
-            {s.phase !== "title" && s.phase !== "idle" && <span>{`${s.stage + 1} / 3`}</span>}
+            {s.phase !== "title" && s.phase !== "idle" && <span className="qq-stage-count">{`${s.stage + 1} / 3`}</span>}
+            <button className="qq-sound" aria-pressed={sound} onClick={toggleSound}>{sound ? "音效：開" : "音效：關"}</button>
           </div>
+          <div className="qq-content">
 
           {s.phase === "title" && (
             <div className="qq-center">
-              <div className="qq-icons">{QUICK_KEYS.map((k) => <img key={k} src={`${QUICK_IMG}${k}.png`} alt="" />)}</div>
+              <div className="qq-icons">{QUICK_KEYS.map((k) => <img key={k} src={quickFrame(k, frame)} alt="" />)}</div>
               <h1 className="qq-title">你是哪一派？</h1>
               <p>動畫派、遊戲派、美術派、跨域派，30 秒見真章。</p>
               <button className="qq-plate qq-red qq-start" onClick={start}><span>開始玩</span></button>
@@ -194,7 +362,7 @@ const QuickQuiz = () => {
               <div className="qq-plate qq-yellow qq-card">
                 <h2>{QUICK_STAGE[s.stage].title}</h2>
                 <p>{QUICK_STAGE[s.stage].how}</p>
-                <div className="qq-count">{Math.max(1, 3 - Math.floor(s.t))}</div>
+                <div className="qq-count">{Math.max(1, QUICK_SECONDS.card - Math.floor(s.t))}</div>
               </div>
             </div>
           )}
@@ -206,17 +374,18 @@ const QuickQuiz = () => {
           {playing && (
             <div className="qq-time">
               <div className="qq-bar"><i style={{ transform: `scaleX(${left / limit})` }} /></div>
-              <b>{left.toFixed(1)}</b>
+              <b className={left <= 1.5 ? "is-urgent" : undefined}>{left.toFixed(1)}</b>
             </div>
           )}
 
           {playing && s.stage === 0 && (
-            <div className="qq-ask" key={s.q}>
-              <div className="qq-plate qq-paper qq-question"><small>{`${s.q + 1} / ${QUICK_Q.length}`}</small><div>{QUICK_Q[s.q].q}</div></div>
+            <div className={`qq-ask${reacting ? " is-react" : ""}`} key={s.q}>
+              <div className="qq-plate qq-paper qq-question"><small>{`${s.q + 1} / ${QUICK_Q.length}`}</small><div>{reacting ? (QUICK_Q[s.q].a[s.selected]?.r || "發呆也是一種選擇。") : QUICK_Q[s.q].q}</div></div>
               <div className="qq-choices">
                 {QUICK_Q[s.q].a.map((o, i) => (
-                  <button key={i} className={"qq-plate " + (i ? "qq-yellow" : "qq-blue")} onClick={() => answer(o.k)}><span>{o.t}</span></button>
+                  <button key={i} className={"qq-plate " + (i ? "qq-yellow" : "qq-blue")} disabled={reacting} style={{ gridColumn: i + 1, gridRow: 1, visibility: reacting && i !== s.selected ? "hidden" : undefined }} onClick={() => answer(o.k)} onKeyDown={noRepeat}><span>{o.t}</span></button>
                 ))}
+                {reacting && s.fx.map((fx) => fxImage(fx, { gridColumn: fx.slot + 1, gridRow: 1 }))}
               </div>
             </div>
           )}
@@ -224,14 +393,17 @@ const QuickQuiz = () => {
           {playing && s.stage === 1 && (
             <React.Fragment>
               <div className="qq-tally">
-                {QUICK_KEYS.map((k, i) => <div key={k}><img src={`${QUICK_IMG}${k}.png`} alt="" />{siteLanguage === "zh" && <span>{QUICK_NAMES[i]}</span>}<b>{s.caught[i]}</b></div>)}
+                {QUICK_KEYS.map((k, i) => <div key={k}><img src={quickFrame(k, frame)} alt="" />{siteLanguage === "zh" && <span>{QUICK_NAMES[i]}</span>}<b>{s.caught[i]}</b></div>)}
               </div>
               <div className="qq-field" ref={field} onPointerDown={move} onPointerMove={move}>
                 {s.items.map((it) => (
-                  <img key={it.id} className="qq-item" src={`${QUICK_IMG}${it.kind === "bomb" ? "bomb" : QUICK_KEYS[it.kind]}.png`} alt="" draggable="false" style={{ left: it.x * 100 + "%", top: it.y * 100 + "%" }} />
+                  <img key={it.id} className="qq-item" src={quickFrame(it.kind === "bomb" ? "bomb" : QUICK_KEYS[it.kind], frame)} alt="" draggable="false" style={{ left: it.x * 100 + "%", top: it.y * 100 + "%" }} />
                 ))}
-                <img className={"qq-basket" + (s.stun ? " is-stun" : "")} src={QUICK_IMG + "basket.png"} alt="" draggable="false" style={{ left: s.x * 100 + "%" }} />
-                {hitOn && <b className={"qq-hit" + (s.hit.bad ? " is-bad" : "")} style={{ left: s.hit.x * 100 + "%" }}>{s.hit.text}</b>}
+                {left <= 3 && <b className="qq-deadline">死線到了！</b>}
+                {s.combo >= 3 && <b className="qq-combo"><span>神之一口！</span><span>×{s.combo}</span></b>}
+                <img className="qq-head" src={`${QUICK_IMG}head-${head}.png`} alt="" draggable="false" style={{ left: s.x * 100 + "%" }} />
+                {s.hit && <b key={s.fxId} className="qq-hit" style={{ left: s.hit.x * 100 + "%" }}>{s.hit.text}</b>}
+                {s.fx.map((fx) => fxImage(fx, { left: Math.max(18, Math.min(82, fx.x * 100)) + "%" }))}
               </div>
             </React.Fragment>
           )}
@@ -239,15 +411,42 @@ const QuickQuiz = () => {
           {playing && s.stage === 2 && (
             <React.Fragment>
               <div className="qq-score">消滅 <b>{s.popped}</b> 個</div>
-              <div className="qq-popups">
-                {s.popups.map((p) => (
-                  <button key={p.id} className={"qq-plate " + (p.alt ? "qq-pop-y" : "qq-pop-w")} style={{ gridColumn: (p.slot % 2) + 1, gridRow: Math.floor(p.slot / 2) + 1 }}
-                    onPointerDown={() => pop(p.id)} onClick={() => pop(p.id)}><span>{p.text}</span></button>
-                ))}
-                {hitOn && <b className="qq-hit is-pop" style={{ gridColumn: (s.hit.slot % 2) + 1, gridRow: Math.floor(s.hit.slot / 2) + 1 }}>{s.hit.text}</b>}
+              <div className="qq-popup-field">
+                {crashing ? (
+                  <div className="qq-crash">
+                    <img className="qq-burst" src={QUICK_IMG + "burst.png"} alt="" />
+                    {s.fx.map((fx) => fxImage(fx))}
+                  </div>
+                ) : s.t >= 5 ? (
+                  <button className="qq-boss" onClick={tapBoss} onKeyDown={noRepeat} style={{ "--qq-boss-ratio": bossRatio }}>
+                    <img className="qq-boss-art" src={`${QUICK_IMG}boss-${s.bossHits >= 7 ? "b" : "a"}.png`} alt="" onLoad={(e) => { const { naturalWidth, naturalHeight } = e.currentTarget; if (naturalHeight) setBossRatio(naturalWidth / naturalHeight); }} />
+                    <span className="qq-boss-text">{QUICK_BOSS[Math.min(4, Math.floor(s.bossHits / 2))]}</span>
+                    {s.fx.map((fx) => fxImage(fx, { left: `${fx.slot % 2 ? 72 : 28}%`, top: `${fx.slot < 2 ? 8 : 22}%` }))}
+                  </button>
+                ) : s.teacher ? (
+                  <button className="qq-teacher" onClick={tapTeacher} onKeyDown={noRepeat}>
+                    <img src={QUICK_IMG + "teacher.png"} alt="" />
+                    <b>{s.teacherHit ? "老師：你很閒？" : "老師來了，先別動！"}</b>
+                    {s.fx.map((fx) => fxImage(fx))}
+                  </button>
+                ) : (
+                  <React.Fragment>
+                    {s.t < s.busyUntil && <div className="qq-busy"><b>裝忙成功！</b>{s.fx.filter((fx) => fx.busy).map((fx) => fxImage(fx))}</div>}
+                    <div className="qq-popups">
+                      {s.popups.map((p) => (
+                        <button key={p.id} className={"qq-plate " + (p.alt ? "qq-pop-y" : "qq-pop-w")} style={{ gridColumn: (p.slot % 2) + 1, gridRow: Math.floor(p.slot / 2) + 1 }}
+                          onClick={() => pop(p.id)} onKeyDown={noRepeat}><span>{p.text}</span></button>
+                      ))}
+                      {s.hit && <b key={s.fxId} className="qq-hit is-pop" style={{ gridColumn: (s.hit.slot % 2) + 1, gridRow: Math.floor(s.hit.slot / 2) + 1 }}>{s.hit.text}</b>}
+                      {s.fx.filter((fx) => !fx.busy).map((fx) => fxImage(fx, { gridColumn: (fx.slot % 2) + 1, gridRow: Math.floor(fx.slot / 2) + 1 }))}
+                    </div>
+                  </React.Fragment>
+                )}
               </div>
             </React.Fragment>
           )}
+          </div>
+          </div>
         </div>
       </div>
     </section>

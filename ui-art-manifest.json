@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "theme": "復古漫畫／普普風：粗黑墨線、網點陰影、黃紅藍綠配米色紙，與系網漫畫版一致",
+  "theme": "手剪色紙拼貼：歪斜剪刀邊、米白貼紙邊、毛筆畫的搞笑表情，配系網的黑、黃、紅、藍、綠",
   "ui_targets": [
     "quick-quiz.jsx",
     "quick-quiz.css"
   ],
   "assets": [
     {
-      "id": "anim",
-      "path": "images/quiz/quick/anim.png",
-      "sha256": "a1602427e111294190c653aec7e0a1645844ab71c5de07fbce3ddf04685503e0",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "anim-a",
+      "path": "images/quiz/quick/anim-a.png",
+      "sha256": "1e192f0eb8e2c5643c0ea604836d6d8681c900d03bb0db04919d4268ed324641",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -19,10 +19,10 @@
       }
     },
     {
-      "id": "game",
-      "path": "images/quiz/quick/game.png",
-      "sha256": "1a6dcdbbe71cd1ed32649c78b8a62bbbaa5dced58b7d22077e08d20c03ce9c90",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "anim-b",
+      "path": "images/quiz/quick/anim-b.png",
+      "sha256": "67cb7a8a248d288640e24e44b83e4e6aa44f37572655bb3a20795b01eb4f1a21",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -31,10 +31,10 @@
       }
     },
     {
-      "id": "art",
-      "path": "images/quiz/quick/art.png",
-      "sha256": "70b5c298c27ebf4fbe597c61102bca09972ab9dafd37ada5e39f03ba1e797e35",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "art-a",
+      "path": "images/quiz/quick/art-a.png",
+      "sha256": "fa995fb9b7e5b373ca0e49794da29905707d9da94600eb2c5ba11ebfb5c6d8ee",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -43,10 +43,10 @@
       }
     },
     {
-      "id": "cross",
-      "path": "images/quiz/quick/cross.png",
-      "sha256": "d80df6a4611c87019a214247fc1afaaf780510c9c01ec8077689eb9b439a1425",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "art-b",
+      "path": "images/quiz/quick/art-b.png",
+      "sha256": "bf887e8a25485116e06f6bff05aef961b9c5381f968fd740e19784dd2c87a2e6",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -55,10 +55,10 @@
       }
     },
     {
-      "id": "bomb",
-      "path": "images/quiz/quick/bomb.png",
-      "sha256": "0eb086e3fef9b2780d35d2a368e13879ecbe0d66151b62054049fa5fb404d4b7",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "bomb-a",
+      "path": "images/quiz/quick/bomb-a.png",
+      "sha256": "a41b3a7b355a3bdcf67904b19859ff0f252ca5d534050d047069d8858469f154",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -67,10 +67,10 @@
       }
     },
     {
-      "id": "basket",
-      "path": "images/quiz/quick/basket.png",
-      "sha256": "0e833109c26552f377af3b1b3f0926211f64f3039da80663dcbdda7347665455",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "bomb-b",
+      "path": "images/quiz/quick/bomb-b.png",
+      "sha256": "fda8cf5124a9a7a7700d0f6f32ad2e83a84216a4fb188b28866e9a8e5f5fd202",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -79,10 +79,22 @@
       }
     },
     {
-      "id": "ghost",
-      "path": "images/quiz/quick/ghost.png",
-      "sha256": "7167bf2482ea28bf935a1aedaa5c7ee0ce48bd16f6962f6c492ed2bc9d7310e6",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "id": "boss-a",
+      "path": "images/quiz/quick/boss-a.png",
+      "sha256": "31d45d8e03b906f5148b5759ccaed1daab2eb58a7b8b310e6d959b4de3c55112",
+      "prompt_file": "images/quiz/quick/prompts/v3-boss.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "boss-b",
+      "path": "images/quiz/quick/boss-b.png",
+      "sha256": "036d236d787f9080497ea7a47c46490fb03f3de6ef3ee0da771545b6bacc1ffb",
+      "prompt_file": "images/quiz/quick/prompts/v3-boss.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -93,8 +105,8 @@
     {
       "id": "burst",
       "path": "images/quiz/quick/burst.png",
-      "sha256": "963aa2502d81e81352596531a33883653fcb7c8ac9f74efe9639f91e34ee28d3",
-      "prompt_file": "images/quiz/quick/prompts/icons.txt",
+      "sha256": "3b1d2702f27e83477cef66ec5abbac63b4ce190ae648ca96617b488f0e4c7a63",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -103,10 +115,106 @@
       }
     },
     {
-      "id": "plate-yellow",
-      "path": "images/quiz/quick/plate-yellow.png",
-      "sha256": "7c07cb4612afea58fdeebaebc7c583615513c6b487d03b92c2bca7edaa830a5e",
-      "prompt_file": "images/quiz/quick/prompts/plates.txt",
+      "id": "cross-a",
+      "path": "images/quiz/quick/cross-a.png",
+      "sha256": "3b8b311b894f72b8c56c2839b22c8e6f4c1a72c00e84d0dd344a4d22ca10c85d",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "cross-b",
+      "path": "images/quiz/quick/cross-b.png",
+      "sha256": "526011cf2aeec0fea840327485bf9034179538bca9d29b912f83a0a12949ccba",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "game-a",
+      "path": "images/quiz/quick/game-a.png",
+      "sha256": "11ea47ce385918d5150c2a5cb473a070f71ce59e0323cb96efcb87456f32207b",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "game-b",
+      "path": "images/quiz/quick/game-b.png",
+      "sha256": "1d0dcc6f5b4d031059b59bf29b6a29e81b4872587f4804cea56e6ba9882412e0",
+      "prompt_file": "images/quiz/quick/prompts/v3-elems.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "ghost",
+      "path": "images/quiz/quick/ghost.png",
+      "sha256": "72c74f1e3a4f9b621bd9eecf8817521a1009ac1cc582dbf6420d73ac2b18bd20",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "head-bite",
+      "path": "images/quiz/quick/head-bite.png",
+      "sha256": "8d217ced8a98e14db7d59e316748345089e2b7b5340db9298b758fd7095a9cd5",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "head-burnt",
+      "path": "images/quiz/quick/head-burnt.png",
+      "sha256": "0ed910ba145012b139e9b791bfefabe4ee2dbc739b7195b7408e8b4ba7786fcd",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "head-chew",
+      "path": "images/quiz/quick/head-chew.png",
+      "sha256": "13af2bca3ecb2979129c6b12c28a1ad8f4ed0a294bc7a758f9d6083657fdefcf",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "head-wait",
+      "path": "images/quiz/quick/head-wait.png",
+      "sha256": "4dc20ef8f267bb7c7edba95f53e2205eabeab081ed921d0052cee30cecdb59ad",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -117,8 +225,8 @@
     {
       "id": "plate-blue",
       "path": "images/quiz/quick/plate-blue.png",
-      "sha256": "a0319769936ff7424a265c4776a5f35c92497a26f9fceac2d790b832a7b13ec9",
-      "prompt_file": "images/quiz/quick/prompts/plates.txt",
+      "sha256": "91a7d4c5199992da221dd27c8bdb5ed975a3691137d5161516261876a1933425",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -129,8 +237,8 @@
     {
       "id": "plate-paper",
       "path": "images/quiz/quick/plate-paper.png",
-      "sha256": "253a75b335736d37998dfb7b4ab6e6e7c6f78609beda921dd4e4143b56a95a3f",
-      "prompt_file": "images/quiz/quick/prompts/plates.txt",
+      "sha256": "284e542b389463f516d0f7e6a73700a8ec68bf94bbc18ebc89a1f91083b545fd",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -141,8 +249,20 @@
     {
       "id": "plate-red",
       "path": "images/quiz/quick/plate-red.png",
-      "sha256": "ca425d215520237eb5d5341c0dab575a61f497fe962c25d944c5413108209c70",
-      "prompt_file": "images/quiz/quick/prompts/plates.txt",
+      "sha256": "ffede29d47fc0c3f5390ffe1d3def46984dadd9a1b0cf3d9ad2bb87e4dae9c1d",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "plate-yellow",
+      "path": "images/quiz/quick/plate-yellow.png",
+      "sha256": "3cb5de2504bc77cc7edc3e8497f4d93eb940cd3d48dfcddd8cfc7fb0a8e7952f",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -153,8 +273,8 @@
     {
       "id": "popup-white",
       "path": "images/quiz/quick/popup-white.png",
-      "sha256": "06223c836898079e98e9577b63121d0d7ea9f719b280031f6082e298ffd581e9",
-      "prompt_file": "images/quiz/quick/prompts/plates.txt",
+      "sha256": "47a29ea06fc6636ea41cf40b8f4d468fd089408aa604fd2f2040b53c64f0864c",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -165,8 +285,308 @@
     {
       "id": "popup-yellow",
       "path": "images/quiz/quick/popup-yellow.png",
-      "sha256": "0b13dbdfcf76d0941efdabc89500189a11dc73c91bbf18726bd64ca69785a7fb",
-      "prompt_file": "images/quiz/quick/prompts/plates.txt",
+      "sha256": "f9ab81363a2dbdc0d801817d5ae793a6edd056e8e158cfa1cca6753815b203df",
+      "prompt_file": "images/quiz/quick/prompts/v3-plates.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-boom",
+      "path": "images/quiz/quick/sfx-en-boom.png",
+      "sha256": "a6010c40c832d6af934f02649043aef9a6926457624190f314f42217e23bc4bd",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-crash",
+      "path": "images/quiz/quick/sfx-en-crash.png",
+      "sha256": "7f2c81eef69b870d31d36d5988bd8b53456797b8b83afb43b9a8a1ccce75f9e2",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-crunch",
+      "path": "images/quiz/quick/sfx-en-crunch.png",
+      "sha256": "438132ecec1ea45ca811ea7107e8bf3725f44095483edb338465a201b06898ba",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-ding",
+      "path": "images/quiz/quick/sfx-en-ding.png",
+      "sha256": "e3f19f4baaa4b2a5b44263e9fe98f2a2aa017f508ce18a7850413853348b939f",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-gulp",
+      "path": "images/quiz/quick/sfx-en-gulp.png",
+      "sha256": "e9ef55b746a12d406d3b13be7c1e912af888f20c88f4c4af6c359852524e8ba2",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-pfft",
+      "path": "images/quiz/quick/sfx-en-pfft.png",
+      "sha256": "7be6f09969b5aa6d28c0fe78458924d659fbf71056caa8d4756d78d4ed4f9641",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-slap",
+      "path": "images/quiz/quick/sfx-en-slap.png",
+      "sha256": "0cfc7795b715cc58290cc08ad53979c2606214189b1e7578d9041d202eb9943e",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-en-swish",
+      "path": "images/quiz/quick/sfx-en-swish.png",
+      "sha256": "c22bced23662da04ccbf85799bbe9fb44407af7097ff0847f4aa1cb9e8222b4e",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-en.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-boom",
+      "path": "images/quiz/quick/sfx-ja-boom.png",
+      "sha256": "ca00e5cf2113b9712de65a690e7b0512d02564a4e3048d85cdd31ecd402d1d4d",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-crash",
+      "path": "images/quiz/quick/sfx-ja-crash.png",
+      "sha256": "33fbc1884db5da5b0db9b08561eba51c4c1d19c7bfc10f8c5e879bbd93b35d9c",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-crunch",
+      "path": "images/quiz/quick/sfx-ja-crunch.png",
+      "sha256": "b94732a29dfdb513a21514c68a623032950238361b6cec28dca41dae8a208242",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-ding",
+      "path": "images/quiz/quick/sfx-ja-ding.png",
+      "sha256": "30065a12e0a7dd8c731c7dddf2b421f2c72d94ae69da805e5453455bb842f6e2",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-gulp",
+      "path": "images/quiz/quick/sfx-ja-gulp.png",
+      "sha256": "14da53c4fc462944b1fa687697f621b3f28704f534166ba984072e9e7e13c696",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-pfft",
+      "path": "images/quiz/quick/sfx-ja-pfft.png",
+      "sha256": "b71ad511b1a5582c3842de3708bd580565904aabf78c9b38bda648c21b9af17e",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-slap",
+      "path": "images/quiz/quick/sfx-ja-slap.png",
+      "sha256": "d1dc44ef86eee6f6f990b6e84f1ffa4353f3abcea3a7e84961c56614d9cf54a1",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-ja-swish",
+      "path": "images/quiz/quick/sfx-ja-swish.png",
+      "sha256": "f9fc748cfd9cb650df25ef44d1e3c1577d4b5c8b971f300d46b302fd063cd071",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-ja.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-boom",
+      "path": "images/quiz/quick/sfx-zh-boom.png",
+      "sha256": "08cce3896c3dddb8e4a06cb10d3a603fcd426df26e1ce9581eb4d10535a4430a",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-crash",
+      "path": "images/quiz/quick/sfx-zh-crash.png",
+      "sha256": "3b8b715a9f0d65f13a665279c22aba3cce83292f831b05a6ec3235eeac868fea",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-crunch",
+      "path": "images/quiz/quick/sfx-zh-crunch.png",
+      "sha256": "b17eb098e052d424d889206b250a3cd759d3cd47357aa40276612300e1b8bcc5",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-ding",
+      "path": "images/quiz/quick/sfx-zh-ding.png",
+      "sha256": "d7715cfc81c55d2ed235187b4727e1bbaa52f174da4c2769051d360741b3d5ff",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-gulp",
+      "path": "images/quiz/quick/sfx-zh-gulp.png",
+      "sha256": "9390b19ba289287c191820b502dd9db1538ec35d092c3545b8268a6604447c18",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh-gulp.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-pfft",
+      "path": "images/quiz/quick/sfx-zh-pfft.png",
+      "sha256": "bb5f2f076f649b262e7544a1e698a2ae44c56ce12673f8ca1f45f4c201f3aa29",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-slap",
+      "path": "images/quiz/quick/sfx-zh-slap.png",
+      "sha256": "955ab006a740d82da065ebfad63bba6c0908369a60693cf11127fc003d9fcdc9",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "sfx-zh-swish",
+      "path": "images/quiz/quick/sfx-zh-swish.png",
+      "sha256": "4902c1731cef170ce5866dc1a8eb68c076e09f08aabef8a5e89e36f555747d7a",
+      "prompt_file": "images/quiz/quick/prompts/v3-sfx-zh.txt",
+      "generator": {
+        "producer": "codex",
+        "entry": "codex-image",
+        "generated_at": "2026-12-21",
+        "tier": "primary"
+      }
+    },
+    {
+      "id": "teacher",
+      "path": "images/quiz/quick/teacher.png",
+      "sha256": "56d286712e5f1cc26adb85abf2080dc4c0e4eeee9caa14935a3cae786b825de9",
+      "prompt_file": "images/quiz/quick/prompts/v3-cast.txt",
       "generator": {
         "producer": "codex",
         "entry": "codex-image",
@@ -179,10 +599,14 @@
     {
       "id": "title",
       "asset_ids": [
-        "anim",
-        "game",
-        "art",
-        "cross",
+        "anim-a",
+        "anim-b",
+        "game-a",
+        "game-b",
+        "art-a",
+        "art-b",
+        "cross-a",
+        "cross-b",
         "plate-red"
       ]
     },
@@ -204,32 +628,75 @@
       "asset_ids": [
         "plate-paper",
         "plate-blue",
-        "plate-yellow"
+        "plate-yellow",
+        "sfx-zh-swish",
+        "sfx-zh-pfft",
+        "sfx-en-swish",
+        "sfx-en-pfft",
+        "sfx-ja-swish",
+        "sfx-ja-pfft"
       ]
     },
     {
       "id": "catch",
       "asset_ids": [
-        "anim",
-        "game",
-        "art",
-        "cross",
-        "bomb",
-        "basket"
+        "anim-a",
+        "anim-b",
+        "game-a",
+        "game-b",
+        "art-a",
+        "art-b",
+        "cross-a",
+        "cross-b",
+        "bomb-a",
+        "bomb-b",
+        "head-wait",
+        "head-bite",
+        "head-chew",
+        "head-burnt",
+        "sfx-zh-gulp",
+        "sfx-zh-crunch",
+        "sfx-zh-boom",
+        "sfx-en-gulp",
+        "sfx-en-crunch",
+        "sfx-en-boom",
+        "sfx-ja-gulp",
+        "sfx-ja-crunch",
+        "sfx-ja-boom"
       ]
     },
     {
       "id": "popup",
       "asset_ids": [
         "popup-white",
-        "popup-yellow"
+        "popup-yellow",
+        "teacher",
+        "boss-a",
+        "boss-b",
+        "burst",
+        "sfx-zh-slap",
+        "sfx-zh-crash",
+        "sfx-zh-pfft",
+        "sfx-zh-ding",
+        "sfx-en-slap",
+        "sfx-en-crash",
+        "sfx-en-pfft",
+        "sfx-en-ding",
+        "sfx-ja-slap",
+        "sfx-ja-crash",
+        "sfx-ja-pfft",
+        "sfx-ja-ding"
       ]
     },
     {
       "id": "result-badge",
       "asset_ids": [
         "ghost",
-        "burst"
+        "burst",
+        "anim-a",
+        "game-a",
+        "art-a",
+        "cross-a"
       ]
     }
   ]

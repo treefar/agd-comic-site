@@ -2,14 +2,19 @@
 /* 整個遊戲框要留在一個畫面內：第二關不能捲動，被切掉就玩不到 */
 .chapter.qq-chapter { padding-top: 0; padding-bottom: 12px; }
 .qq-chapter .container > div:first-child { margin-bottom: 8px !important; padding: 8px 0 !important; }
-.qq-box { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 600px; margin: 0 auto; height: clamp(400px, calc(100svh - var(--qq-top, 160px) - 10px), 680px); border: 4px solid var(--ink); background: #fffdf5; color: var(--ink); overflow: hidden; font-family: 'Noto Sans TC', sans-serif; font-weight: 800; user-select: none; -webkit-user-select: none; }
-.qq-top { flex: none; display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: #fff; padding: 10px 16px; font-size: 18px; }
+.qq-box { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 600px; margin: 0 auto; height: min(calc(100svh - var(--qq-top, 160px) - 10px), 680px); border: 4px solid var(--ink); background: #fffdf5; color: var(--ink); overflow: hidden; font-family: 'Noto Sans TC', sans-serif; font-weight: 800; user-select: none; -webkit-user-select: none; }
+.qq-inner, .qq-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.qq-top { flex: none; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; padding: 2px 12px; font-size: 18px; }
+.qq-top > b { flex: 1; min-width: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.qq-stage-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qq-sound { min-height: 40px; border: 0; padding: 0 6px; color: inherit; background: transparent; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.qq-sound:focus-visible, .qq-teacher:focus-visible, .qq-boss:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: -3px; }
 .qq-center { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; font-size: 17px; line-height: 1.55; }
 .qq-center p { margin: 0; text-wrap: balance; }
 .qq-center a, .qq-badge a { color: var(--ink); font-weight: 900; text-underline-offset: 4px; padding: 8px 0; }
 .qq-title { margin: 0; font-size: clamp(34px, 9vw, 50px); font-weight: 900; line-height: 1.2; }
 .qq-icons { display: flex; gap: 12px; align-items: center; justify-content: center; }
-.qq-icons img { height: clamp(48px, 13vw, 72px); max-width: 23%; object-fit: contain; }
+.qq-icons img { height: clamp(58px, 18vw, 96px); max-width: 23%; object-fit: contain; }
 .qq-ghost { height: 120px; }
 
 .qq-plate { box-sizing: border-box; border-style: solid; border-color: transparent; border-width: 30px; border-image-slice: 45 fill; border-image-width: 30px; background: none; color: var(--ink); font: inherit; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; line-height: 1.35; }
@@ -34,14 +39,17 @@ button.qq-plate:focus-visible { outline: 4px solid var(--accent-blue); outline-o
 
 .qq-time { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 0; }
 .qq-time b { width: 44px; text-align: right; font-size: 20px; font-variant-numeric: tabular-nums; }
+.qq-time .is-urgent { color: #b3131f; }
 .qq-bar { flex: 1; height: 16px; border: 3px solid var(--ink); background: #fff; overflow: hidden; }
 .qq-bar i { display: block; height: 100%; background: var(--accent-red); transform-origin: left; }
 
 .qq-ask { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px; animation: qq-in .16s ease-out; }
 .qq-question { flex: 1 1 50%; flex-direction: column; gap: 8px; font-size: clamp(22px, 6vw, 30px); font-weight: 900; }
 .qq-question small { font-size: 16px; }
-.qq-choices { flex: 1 1 42%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qq-choices { flex: 1 1 42%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 10px; }
 .qq-choices button { font-size: clamp(18px, 4.8vw, 23px); font-weight: 900; }
+.qq-choices button:disabled { opacity: 1; cursor: default; }
+.qq-choices button > span { overflow-wrap: anywhere; }
 @keyframes qq-in { from { transform: translateX(24px); opacity: 0; } }
 
 .qq-tally { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px; font-size: 15px; }
@@ -49,22 +57,47 @@ button.qq-plate:focus-visible { outline: 4px solid var(--accent-blue); outline-o
 .qq-tally img { height: 24px; max-width: 32px; object-fit: contain; }
 .qq-tally b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .qq-field { position: relative; flex: 1; min-height: 0; overflow: hidden; border-top: 4px solid var(--ink); touch-action: none; cursor: ew-resize; background: var(--paper); }
-.qq-item { position: absolute; width: 66px; height: 66px; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; }
-.qq-basket { position: absolute; top: 88%; width: 26%; max-width: 130px; transform: translate(-50%, -50%); pointer-events: none; }
-.qq-basket.is-stun { filter: grayscale(1) brightness(.75); }
-.qq-hit { position: absolute; top: 62%; transform: translate(-50%, -50%); font-size: 30px; font-weight: 900; color: #0b6b2b; pointer-events: none; animation: qq-hit .45s ease-out both; }
-.qq-hit.is-bad { color: #b3131f; font-size: 40px; }
-.qq-hit.is-pop { position: static; transform: none; place-self: center; }
+.qq-item { position: absolute; width: 78px; height: 78px; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; }
+.qq-head { position: absolute; top: 84%; width: 30%; max-width: 150px; max-height: 32%; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; }
+.qq-deadline, .qq-combo { position: absolute; z-index: 1; left: 0; right: 0; text-align: center; pointer-events: none; font-size: clamp(20px, 6vw, 30px); font-weight: 900; color: #b3131f; z-index: 3; text-shadow: 2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff, 0 3px #fff, 0 -3px #fff, 3px 0 #fff, -3px 0 #fff; }
+.qq-deadline { top: 4px; }
+.qq-combo { top: 38px; color: #0b6b2b; }
+.qq-hit { position: absolute; top: 60%; transform: translate(-50%, -50%); font-size: 38px; font-weight: 900; color: #0b6b2b; pointer-events: none; animation: qq-hit .45s ease-out both; z-index: 2; }
+.qq-hit.is-pop { position: static; transform: none; place-self: end center; }
 @keyframes qq-hit { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -24px; } }
 
 .qq-score { flex: none; text-align: center; font-size: 18px; padding: 8px 0 0; }
 .qq-score b { font-size: 26px; font-variant-numeric: tabular-nums; }
-.qq-popups { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 8px; padding: 10px; }
+.qq-popup-field { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; overflow: hidden; container-type: size; }
+.qq-popups { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
 .qq-popups button { min-width: 0; min-height: 0; font-size: clamp(17px, 4.6vw, 22px); font-weight: 900; animation: qq-pop .14s ease-out; touch-action: none; }
-.qq-popups button > span { white-space: nowrap; }
+.qq-popups button > span { overflow-wrap: anywhere; }
 @keyframes qq-pop { from { transform: scale(.7); } }
+.qq-teacher, .qq-boss { position: relative; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.qq-teacher { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; padding: 6px; }
+.qq-teacher > img { min-height: 0; width: min(64%, 260px); max-height: 68%; object-fit: contain; }
+.qq-teacher > b { font-size: clamp(22px, 6.6vw, 34px); font-weight: 900; text-align: center; }
+.qq-busy { flex: none; display: flex; justify-content: center; align-items: center; min-height: 40px; gap: 8px; font-size: 18px; }
+.qq-boss { flex: none; align-self: center; margin: auto; width: min(100cqw, calc(100cqh * var(--qq-boss-ratio, 1.3333))); aspect-ratio: var(--qq-boss-ratio, 1.3333); }
+.qq-boss-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.qq-boss-text { position: absolute; inset: 53% 17% 21%; display: flex; align-items: center; justify-content: center; padding: 2px; text-align: center; font-size: clamp(18px, 5.6vw, 36px); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+.qq-crash { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; }
+.qq-burst { width: 85%; height: 85%; object-fit: contain; }
+.qq-effect { z-index: 2; pointer-events: none; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; }
+.qq-fx { display: block; width: 100%; height: 100%; object-fit: contain; animation: qq-fx .5s linear both; }
+@keyframes qq-fx { 0% { transform: rotate(var(--qq-tilt)) scale(1.5); } 24%, 76% { transform: rotate(var(--qq-tilt)) scale(1); opacity: 1; } 100% { transform: rotate(var(--qq-tilt)) scale(1); opacity: 0; } }
+.qq-choices .qq-effect { place-self: center; width: 58%; height: 50%; }
+.qq-field .qq-effect { position: absolute; top: 56%; width: 36%; height: 26%; transform: translate(-50%, -50%); }
+.qq-popups .qq-effect { place-self: center; width: 62%; height: 43%; }
+.qq-busy .qq-effect { width: 48px; height: 22px; }
+.qq-teacher .qq-effect { position: absolute; top: 16%; right: 12%; width: 21%; height: 19%; }
+.qq-boss .qq-effect { position: absolute; width: 36%; height: 22%; transform: translate(-50%, -50%); }
+.qq-crash .qq-effect { position: absolute; width: 58%; height: 55%; }
+.qq-crash .qq-effect-slap { top: 10%; right: 12%; width: 22%; height: 20%; }
+.qq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-width: 520px) { .qq-tally span { display: none; } .qq-popups { gap: 6px; } }
+@media (max-width: 520px) { .qq-tally span { display: none; } .qq-popups { gap: 6px; } .qq-top { font-size: 15px; padding-inline: 6px; gap: 6px; } .qq-sound { font-size: 12px; padding-inline: 2px; } .qq-popups button { border-width: 24px 18px 14px; font-size: 15px; } .qq-popups button > span { margin-inline: -8px; } }
+@media (max-height: 620px) { .qq-center { gap: 8px; padding: 10px; font-size: 14px; } .qq-title { font-size: 30px; } .qq-card { min-height: 0; } .qq-card h2 { font-size: 26px; } .qq-count { font-size: 48px; } .qq-ask { gap: 8px; padding: 8px; } .qq-question { font-size: 20px; border-width: 24px; } .qq-choices button { font-size: 15px; border-width: 23px; } .qq-choices button > span { margin: 0 -7px; } }
 
 /* 結果頁附加徽章 */
 .qq-badge { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border: 4px solid var(--ink); background: #fffdf5; padding: 16px 20px; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.5; }
@@ -77,4 +110,5 @@ button.qq-plate:focus-visible { outline: 4px solid var(--accent-blue); outline-o
 
 /* 遊戲中收起右下角浮動按鈕，避免手機上誤觸 */
 body:has(.qq-box) .floating-cta { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .qq-ask, .qq-popups button { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .qq-ask, .qq-popups button, .qq-fx, .qq-hit { animation: none; } .qq-inner, button.qq-plate:active { transform: none !important; } }
+@media (min-width: 640px) { .qq-item { width: 104px; height: 104px; } }
