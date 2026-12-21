@@ -17,7 +17,10 @@ if (existsSync(schoolFile)) D.school = JSON.parse(readFileSync(schoolFile, 'utf8
 D.campus = load('campus');
 D.campusMedia = JSON.parse(readFileSync(join(here, 'campus-media.json'), 'utf8'));
 
-const { pages, widget } = gen.buildAll(D);
+D.alumni = load('alumni');
+D.canDraw = JSON.parse(readFileSync(join(here, 'can-draw.json'), 'utf8'));
+
+const { pages, newPages, widget } = gen.buildAll(D);
 const fails = [];
 const ok = (c, m) => { if (!c) fails.push(m); };
 
@@ -29,7 +32,7 @@ ok(new Set(ids).size === ids.length, '頁面編號有重複：' + ids.filter((v,
 for (const f of D.faculty) ok(ids.includes(f.id), `漏了老師 ${f.name}（${f.id}）`);
 for (const [code, id] of Object.entries(gen.LAB_PAGE)) ok(ids.includes(id), `漏了實驗室 ${code}（${id}）`);
 
-for (const x of [...pages, { id: widget.id, label: '小工具', html: widget.html }]) {
+for (const x of [...pages, ...newPages, { id: widget.id, label: '小工具', html: widget.html }]) {
   const h = x.html;
   // 3. 不能有會被 WordPress 濾掉的標籤
   ok(!/<(script|style|iframe|embed|object|form|input)\b/i.test(h), `${x.label} 含禁用標籤`);
@@ -163,13 +166,28 @@ for (const [id, t] of Object.entries(WP_TITLE)) {
   }
 }
 
+// 13. 新頁與搜尋文字（2026-12-21）
+{
+  const jsx = readFileSync(join(here, '..', 'chapters-1.jsx'), 'utf8');
+  const walk = (v) => (typeof v === 'string' ? [v] : Object.values(v).flatMap(walk));
+  for (const t of walk(D.canDraw)) ok(jsx.includes(t), `can-draw.json 與首頁原文不同：「${t.slice(0, 30)}」`);
+  const al = newPages.find((x) => x.id === 'alumni').html;
+  for (const x of D.alumni) ok(al.includes(gen.esc(x.name)), `校友現況頁缺 ${x.name}`);
+  const seo = JSON.parse(readFileSync(join(here, 'seo.json'), 'utf8'));
+  const all = [...seo.pages, ...seo.newPages];
+  ok(new Set(all.map((x) => x.title)).size === all.length && new Set(all.map((x) => x.description)).size === all.length, '搜尋標題或說明重複');
+  for (const x of all) ok(x.title.length <= 40 && x.description.length >= 50 && x.description.length <= 110, `搜尋文字長度不合：${x.title}（${x.title.length}/${x.description.length}）`);
+  for (const x of seo.pages) ok(x.id === 7135 || ids.includes(x.id), `搜尋文字的頁面 ${x.id} 不存在`);
+  ok(seo.newPages.find((x) => x.slug === 'alumni').title.includes(`${D.alumni.length} 位`), '校友人數與搜尋標題不符');
+}
+
 // 預覽頁
 mkdirSync(join(here, 'dist'), { recursive: true });
 const preview = `<!doctype html><meta charset="utf-8"><title>WP 同步預覽</title>
 <style>body{font:16px/1.7 system-ui;max-width:900px;margin:24px auto;padding:0 16px}section{border:3px solid #000;margin:24px 0;padding:12px 20px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 6px;font-size:13px}img{max-width:240px}.id{font:12px monospace;color:#666}</style>
-${[{ id: widget.id, label: '小工具 系所簡介', html: widget.html }, ...pages].map((x) => `<section><div class="id">#${x.id} ${x.label}</div>${x.html}</section>`).join('\n')}`;
+${[{ id: widget.id, label: '小工具 系所簡介', html: widget.html }, ...pages, ...newPages].map((x) => `<section><div class="id">#${x.id} ${x.label}</div>${x.html}</section>`).join('\n')}`;
 writeFileSync(join(here, 'dist', 'preview.html'), preview, 'utf8');
-writeFileSync(join(here, 'dist', 'pages.json'), JSON.stringify({ pages, widget }, null, 1), 'utf8');
+writeFileSync(join(here, 'dist', 'pages.json'), JSON.stringify({ pages, newPages, widget }, null, 1), 'utf8');
 
 if (fails.length) { console.error(`FAIL ${fails.length} 項：\n- ` + fails.join('\n- ')); process.exit(1); }
 console.log(`PASS ${pages.length} 頁＋1 小工具，預覽 wp-sync/dist/preview.html`);

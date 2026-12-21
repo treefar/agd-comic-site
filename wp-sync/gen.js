@@ -84,7 +84,7 @@
       p(ABOUT_HISTORY),
       sec('yellow', '系所特色', facts(aboutStats(D))),
       sec('dots', '三大學習主軸', ul(['動畫製作：2D / 3D / 偶動畫 / 動態捕捉', '遊戲設計：Unity / Unreal / 美術 / 程式', '互動媒體：VR / AR / 體感互動 / 自媒體'])),
-      sec('plain', '延伸閱讀', `<ul>\n<li>${a(SITE + '課程資訊新/', '課程資訊（四年課程地圖）')}</li>\n<li>${a(SITE + '系所成員/', '專任教師')}</li>\n<li>${a(SITE + '特色實驗室/', '特色實驗室')}</li>\n</ul>`),
+      sec('plain', '延伸閱讀', `<ul>\n<li>${a(SITE + '課程資訊新/', '課程資訊（四年課程地圖）')}</li>\n<li>${a(SITE + '系所成員/', '專任教師')}</li>\n<li>${a(SITE + '特色實驗室/', '特色實驗室')}</li>\n<li>${a(SITE + 'can-draw/', '不會畫畫可以念動遊系嗎？')}</li>\n<li>${a(SITE + 'alumni/', '校友現況')}</li>\n</ul>`),
       src('#about')
     );
   }
@@ -180,7 +180,7 @@
       ].map((s) => '<br />' + s).join('');
       return `<li>${name}｜${bits}<br />${esc(x.summary || '')}${more}</li>`;
     });
-    return join(ch2('招生管道一覽'), admNote(), `<ul class="agdc-routes">\n${items.join('\n')}\n</ul>`, src('#/admission/visit'));
+    return join(ch2('招生管道一覽'), admNote(), `<ul class="agdc-routes">\n${items.join('\n')}\n</ul>`, `<p>${a(SITE + 'can-draw/', '不會畫畫可以念動遊系嗎？')}</p>`, src('#/admission/visit'));
   }
 
   function contactPage(D) {
@@ -354,6 +354,39 @@
     );
   }
 
+  // ---------- 新頁（2026-12-21，等使用者看過預覽才建立）：不會畫畫、校友現況 ----------
+  function canDrawPage(D) {
+    const c = D.canDraw;
+    const jobs = (rows) => `<ul>\n${rows.map(([n, d]) => `<li><b>${esc(n)}</b>：${esc(d)}</li>`).join('\n')}\n</ul>`;
+    const tones = ['red', 'blue', 'yellow'];
+    return join(
+      ch2(c.answer),
+      ...c.intro.map(p),
+      ...c.groups.map((g, i) => sec(tones[i], g.name, jobs(g.rows))),
+      sec('plain', c.careersTitle, c.careers.map(p).join('\n')),
+      sec('ink', c.examTitle, p(c.exam)),
+      sec('plain', '延伸閱讀', `<ul>\n<li>${a(SITE + '?page_id=7139', '招生資訊')}</li>\n<li>${a(SITE + '?page_id=3295', '四年課程地圖')}</li>\n<li>${a(SITE + 'alumni/', '校友現況')}</li>\n<li>${a(SITE + '?page_id=7135', '常見問題')}</li>\n</ul>`),
+      src('#about')
+    );
+  }
+
+  function alumniPage(D) {
+    // 一人一張小卡：第一行是名字、級別、現況，下面才是補充與連結；沒有的欄位不留空格
+    const items = D.alumni.map((x) => {
+      const head = [`<b>${esc(x.name)}</b>`, esc(x.grad || ''), esc(x.role || '')].filter(Boolean).join('｜');
+      const links = (x.links || []).map((l) => a(l.url, l.label)).join('｜');
+      return `<li>${[head, ...[x.note, x.story, x.honor, x.awards, x.team].filter(Boolean).map(esc), links].filter(Boolean).join('<br />')}</li>`;
+    });
+    return join(
+      ch2('畢業之後，學長姐在這裡發光。'),
+      p('有人出書、上架 Steam、拿下職場新人賞，也有人回系上跟學弟妹分享業界經驗。名單陸續增加中。'),
+      `<ul class="agdc-routes">\n${items.join('\n')}\n</ul>`,
+      p('職稱為回校分享或獲獎當時的職務；獎項依公開新聞與學校公告。'),
+      sec('plain', '延伸閱讀', `<ul>\n<li>${a(SITE + 'can-draw/', '不會畫畫可以念動遊系嗎？')}</li>\n<li>${a(SITE + '?page_id=791', '榮譽事蹟')}</li>\n<li>${a(SITE + '?page_id=4238', '實習資訊')}</li>\n</ul>`),
+      src('#alumni')
+    );
+  }
+
   // ---------- 全部頁面 ----------
   function buildAll(D) {
     const adm = (slug) => D.admission.find((x) => x.slug === slug);
@@ -380,7 +413,11 @@
       { id: 4238, label: '實習資訊', html: statsPage(stat('international'), '#/stats/international') },
       ...(D.campus && D.campusMedia ? [{ id: CAMPUS_PAGE, label: '校園花絮', html: campusPage(D) }] : []),
     ];
-    return { pages, widget: { id: 'custom_html-3', html: aboutWidget() } };
+    const newPages = D.canDraw && D.alumni ? [
+      { id: 'can-draw', label: '不會畫畫可以念動遊系嗎？', html: canDrawPage(D) },
+      { id: 'alumni', label: '校友現況', html: alumniPage(D) },
+    ] : [];
+    return { pages, newPages, widget: { id: 'custom_html-3', html: aboutWidget() } };
   }
 
   const api = { buildAll, prose, esc, LAB_PAGE, ADM_PAGE, SDTI, CAMPUS_PAGE };
