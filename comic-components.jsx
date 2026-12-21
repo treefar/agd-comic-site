@@ -417,31 +417,6 @@ const FlowArrow = ({ d, color = "#0f0d0a", style = {} }) => (
 // 116 簡章公布後改成 true，頂欄恢復「立即報名 →」連到 #join。
 const ADMISSION_OPEN = false;
 
-// 特殊選才報名提醒條（2026-12-16）。過了截止時間自動消失，之後可整段刪除。
-const SPECIAL_DEADLINE = Date.parse("2026-12-18T17:00:00+08:00");
-const AdmissionAlert = () => {
-  const [show, setShow] = React.useState(true);
-  React.useEffect(() => {
-    const left = SPECIAL_DEADLINE - Date.now();
-    if (left <= 0) { setShow(false); return; }
-    const t = setTimeout(() => setShow(false), left);
-    return () => clearTimeout(t);
-  }, []);
-  if (!show) return null;
-  return (
-    <a href="#/admission/special-selection" data-admission-alert="true" style={{
-      display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "2px 14px",
-      minHeight: 44, padding: "8px 14px", textDecoration: "none", textAlign: "center",
-      background: "var(--accent-yellow)", color: "var(--ink)", borderBottom: "4px solid var(--ink)",
-      fontFamily: "'Noto Sans TC',sans-serif", fontWeight: 900, fontSize: 15, lineHeight: 1.45
-    }}>
-      <span>特殊選才報名中，12/18（五）17:00 截止</span>
-      <span>報名費要在 12/17（四）24:00 前繳</span>
-      <span style={{ textDecoration: "underline" }}>看資格與報名方式 →</span>
-    </a>
-  );
-};
-
 // Topnav — 選單採頁內錨點，點選即捲動到對應章節
 const TopNav = () => {
   const items = [
@@ -561,4 +536,4 @@ const ChapterNext = ({ to, num, title, hint = "READ NEXT", currentLabel }) => (
   </a>
 );
 
-Object.assign(window, { PH, Bubble, SFX, ChapterTag, Panel, FlowArrow, AdmissionAlert, TopNav, ChapterNext, Fold, GlobalClickFx });
+Object.assign(window, { PH, Bubble, SFX, ChapterTag, Panel, FlowArrow, TopNav, ChapterNext, Fold, GlobalClickFx });

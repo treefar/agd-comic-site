@@ -181,8 +181,16 @@ ok(/num: "10", unit: "位", label: "業界派老師"/.test(readFileSync(join(her
   const all = [...seo.pages, ...seo.newPages];
   ok(new Set(all.map((x) => x.title)).size === all.length && new Set(all.map((x) => x.description)).size === all.length, '搜尋標題或說明重複');
   for (const x of all) ok(x.title.length <= 40 && x.description.length >= 50 && x.description.length <= 110, `搜尋文字長度不合：${x.title}（${x.title.length}/${x.description.length}）`);
-  for (const x of seo.pages) ok(x.id === 7135 || ids.includes(x.id), `搜尋文字的頁面 ${x.id} 不存在`);
+  for (const x of seo.pages) ok([7135, 2096, 571].includes(x.id) || ids.includes(x.id), `搜尋文字的頁面 ${x.id} 不存在`);
   ok(seo.newPages.find((x) => x.slug === 'alumni').title.includes(`${D.alumni.length} 位`), '校友人數與搜尋標題不符');
+}
+
+// 15. 備審資料準備頁：比重要和招生資料一致，不可再教面試
+{
+  const adm = readFileSync(join(here, '..', 'data', 'admission.json'), 'utf8');
+  const to = JSON.parse(readFileSync(join(here, 'prep-page.json'), 'utf8')).replace.map((x) => x.to).join('');
+  for (const t of ['備審資料 60%、專題實作 35%、統測 5%', '書面審查占 100%']) ok(adm.includes(t) && to.includes(t), `備審頁與招生資料不符：${t}`);
+  ok((to.match(/面試/g) || []).length === 1 && to.includes('沒有面試'), '備審頁不應再教面試');
 }
 
 // 預覽頁

@@ -12,6 +12,9 @@
   if (!b || b.classList.contains('home') || window.__agdcFx) return;
   window.__agdcFx = true;
 
+  // 系徽是佈景寫死的圖片，後台沒有欄位可填替代文字，在這裡補
+  [].forEach.call(document.querySelectorAll('img[src$="/assets/images/logo.png"]:not([alt])'), function (i) { i.alt = '樹德科技大學動畫與遊戲設計系'; });
+
   // ---------- 學校教師資料（[SDTI] 短代碼輸出，2026-11-03）----------
   // 輸出是一整份獨立網頁：自帶 Bootstrap、改全站字型的樣式、折疊卡片。
   // 第一步一定先拿掉樣式類標籤（後面出錯也不會留下 Bootstrap）；接著把每張表改成漫畫風展開區；

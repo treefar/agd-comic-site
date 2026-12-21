@@ -860,9 +860,9 @@ const JoinChapter = () => (
               <div style={{ fontSize: 16, color: "#fff", marginTop: 18, fontWeight: 700, maxWidth: 460, lineHeight: 1.6 }}>
                 愛畫、愛玩、愛動腦，這裡都有你的位置。想先來看看，每週六可以預約參訪。
               </div>
-              {/* 日期來源：116 學年度各聯合招生簡章與日程表（2026-12-16 核對）；統測截止後這句要換 */}
+              {/* 日期來源：116 學年度各聯合招生簡章與日程表（2026-12-16 核對）；這句截止前後都成立，換學年度再改 */}
               <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 14, fontWeight: 800, maxWidth: 460, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)" }}>
-                統測報名到 12/21（一）17:00。要走甄選入學或登記分發，一定要先報統測。
+                統測報名只到 2026/12/21（一）17:00。甄選入學和登記分發都要有統測成績。
               </div>
               {/* 馬上可以做的事 */}
               <div className="join-now-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, maxWidth: 460 }}>
@@ -922,7 +922,7 @@ const JoinChapter = () => (
         {/* TIER 2 — 3 格招生管道（116 學年度核定名額） */}
         <div className="comic-tier tier-1-1-1 tier-short">
           {[
-            { t: "特殊選才", q: "2 名 · 外加 青儲 4", c: "", slug: "special-selection", d: "報名到 2026/12/18 17:00" },
+            { t: "特殊選才", q: "2 名 · 外加 青儲 4", c: "", slug: "special-selection", d: "報名已在 2026/12/18 截止" },
             { t: "登記分發", q: "3 名 · 設計 1 / 資電 1 / 商管 1 · 外加 4（設計群）", c: "yellow", slug: "joint", d: "選填志願 2027/7/27 到 7/30" },
             { t: "技優甄審", q: "外加 4 名 · 85 商設", c: "", slug: "tech-elite", d: "資格審查 2027/4/28 到 5/5" },
           ].map((o, i) => (

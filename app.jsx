@@ -165,7 +165,6 @@ const App = () => {
   return (
     <>
       <TopNav />
-      <AdmissionAlert />
       <GlobalClickFx />
       {isDetail ? (
         <DetailView type={route.type} slug={route.slug} />
