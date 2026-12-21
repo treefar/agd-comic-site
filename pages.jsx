@@ -1855,6 +1855,7 @@ const QuizDetail = ({ slug }) => {
                 </div>
               </Panel>
             </div>
+            <QuickBadge key={resultKey} type={resultKey} />
             {/* 結果頁不放插圖，改放這一派的學長姐得獎作品（使用者 2026-10-08） */}
             {QUIZ_SHARE_PREVIEW && <div className="comic-tier tier-1">
               <QuizWorks k={resultKey} name={r.name} color={r.color} />
@@ -1999,14 +2000,17 @@ const QuizEntry = () => {
   if (!on) return null;
   return (
     <div className="comic-tier tier-1 tier-mid">
-      <Panel clickable variant="yellow" onClick={() => { window.location.hash = "#/quiz/start"; }}
+      <Panel variant="yellow"
         style={{ padding: 24, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>QUIZ · 8 題 · 1 分鐘</div>
+          <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.12em" }}>QUIZ · 30 秒 · 3 關</div>
           <div className="h-display" style={{ fontSize: "clamp(26px, 4vw, 40px)", lineHeight: 1.1, marginTop: 4 }}>你是動畫派，還是遊戲派？</div>
           <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6 }}>測完告訴你最適合的學習軸線、課程和實驗室，結果可以分享給朋友。</div>
         </div>
-        <span style={{ background: "var(--accent-red)", color: "#fff", fontWeight: 900, fontSize: 18, padding: "10px 18px", border: "3px solid var(--ink)", boxShadow: "4px 4px 0 var(--ink)" }}>開始測驗 →</span>
+        <div className="quiz-entry-links" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+          <a href="#/quiz/quick" style={{ background: "var(--accent-red)", color: "#fff", fontWeight: 900, fontSize: 18, padding: "10px 18px", border: "3px solid var(--ink)", boxShadow: "4px 4px 0 var(--ink)", textDecoration: "none" }}>玩 30 秒快閃版 →</a>
+          <a href="#/quiz/start" style={{ color: "var(--ink)", fontWeight: 900, fontSize: 15, padding: "10px 0", textUnderlineOffset: 4 }}>8 題完整版</a>
+        </div>
       </Panel>
     </div>
   );
@@ -2687,7 +2691,7 @@ const DetailView = ({ type, slug }) => {
     case "stats":    return <StatsDetail slug={slug} />;
     case "en":       return <EnglishDetail slug={slug} />;
     case "curriculum": return <CurriculumDetail />;
-    case "quiz":     return isPreviewQuiz() ? <QuizDetail slug={slug} /> : <NotFound type={type} slug={slug} />;
+    case "quiz":     return slug === "quick" ? <QuickQuiz /> : isPreviewQuiz() ? <QuizDetail slug={slug} /> : <NotFound type={type} slug={slug} />;
     case "reels":    return <ReelsDetail slug={slug} />;
     case "campus":   return <CampusDetail slug={slug} />;
     // 以下兩條只在 ?preview=new 開放，否則與原站一樣顯示 404
