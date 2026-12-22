@@ -71,3 +71,8 @@ require('node:test').test('導覽列的校友現況緊接在在校指南右邊',
   const labels = [...nav.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
   require('node:assert/strict').equal(labels[labels.indexOf('在校指南') + 1], '校友現況', labels.join('、'));
 });
+
+test("昱嘉、佩瑜的卡片不寫公司名稱（2026-12-22 使用者指示）", () => {
+  const all = JSON.stringify(list) + JSON.stringify(en) + JSON.stringify(ja);
+  for (const n of ["富筑製衣", "三度音樂", "魚兒王國"]) assert.ok(!all.includes(n), "還有公司名稱：" + n);
+});
