@@ -443,6 +443,12 @@ const TopNav = () => {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") { setOpen(false); document.querySelector(".topnav .hamburger")?.focus(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header className={`topnav ${open ? "is-open" : ""}`} style={{ position: "sticky", top: 0 }}>
       <a href="#hero" className="brand" data-no-splat="true" onClick={closeOnNav} style={{ textDecoration: "none", color: "inherit", flexShrink: 0 }}>

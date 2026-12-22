@@ -105,12 +105,24 @@ const useDataset = (type) => {
 };
 
 // Section header reused inside detail pages
+// 每一頁有自己的瀏覽器分頁標題（方便存書籤、分享、印出來）；離開時換回首頁標題
+const SITE_TITLE_SUFFIX = { zh: "｜樹德動遊系", en: " | AGD, Shu-Te University", ja: "｜樹徳科技大学 AGD" };
+const usePageTitle = (title) => {
+  React.useEffect(() => {
+    if (!title) return;
+    const before = document.title;
+    document.title = siteText(String(title)).replace(/^CHARACTER · | · CURRICULUM MAP$/g, "") + SITE_TITLE_SUFFIX[siteLanguage];
+    return () => { document.title = before; };
+  }, [title]);
+};
+const PageTitle = ({ title }) => { usePageTitle(title); return null; };
 const DetailHeader = ({ tag, title, sub }) => (
   <div className="chapter-header" style={{ marginBottom: 24 }}>
     <div className="chapter-tag">
       <span>{tag}</span>
     </div>
-    <div className="title h-display">{title}</div>
+    <PageTitle title={title} />
+    <h1 className="title h-display" style={{ margin: 0 }}>{title}</h1>
     {sub && <div className="sub">— {sub} —</div>}
   </div>
 );
@@ -829,6 +841,8 @@ const WorksDetail = ({ slug }) => {
 // =========================================================
 // ADMISSION detail
 // =========================================================
+// quota 欄位有時放的是金額（獎學金）或開放時間（參訪），真的是「幾名」才寫「名額」
+const isPlaces = (q) => /\d+\s*名/.test(q);
 const AdmissionDetail = ({ slug }) => {
   const data = useDataset("admission");
   if (!data) return <Loading />;
@@ -853,7 +867,7 @@ const AdmissionDetail = ({ slug }) => {
                   {a.title}
                 </div>
                 <div style={{ fontSize: 14, color: "#fff", marginTop: 10, fontWeight: 800, opacity: 0.95, lineHeight: 1.6 }}>
-                  {a.year}{a.quota ? <> · 名額 {a.quota}</> : null}
+                  {a.year}{a.quota ? (isPlaces(a.quota) ? <> · 名額 {a.quota}</> : <> · {a.quota}</>) : null}
                   {a.code ? ` · ${a.code}` : ""}
                 </div>
                 {a.summary && (
@@ -885,7 +899,7 @@ const AdmissionDetail = ({ slug }) => {
           {a.content && (
             <div className="comic-tier tier-1 tier-mid">
               <Panel style={{ padding: 24 }}>
-                <h2 className="h-display" style={{ fontSize: 22, margin: "0 0 14px" }}>報名資格與流程</h2>
+                <h2 className="h-display" style={{ fontSize: 22, margin: "0 0 14px" }}>{a.slug === "scholarship" ? "領取資格" : a.slug === "visit" ? "參訪流程" : "報名資格與流程"}</h2>
                 <div id="admission-content" style={{ fontSize: 16, lineHeight: 1.85, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{a.content}</div>
               </Panel>
             </div>
@@ -1248,7 +1262,7 @@ const StatsDetail = ({ slug }) => {
 
           {/* 跳到其他統計 */}
           {others.length > 0 && (
-            <div className="comic-tier tier-1-1">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 210px), 1fr))", gap: 12, overflowWrap: "break-word" }}>
               {others.map((o, i) => (
                 <Panel key={i} clickable
                   onClick={() => { window.location.hash = "#/stats/" + o.slug; }}
@@ -1316,16 +1330,13 @@ const VideoDetail = ({ slug }) => {
               </div>
               <div className="h-display" style={{ fontSize: 28, lineHeight: 1.3, marginBottom: 14 }}>{v.title}</div>
               <div style={{ fontSize: 14, lineHeight: 1.7, opacity: 0.8 }}>
-                樹德動遊系 · YouTube 公開影片。內嵌播放保留站內氛圍；如需在 YouTube 開啟原片，點下方按鈕。
+                樹德動遊系的公開影片，可以直接在這裡播放。
               </div>
               <SFX color="red" rotate={-6} size={48} style={{ position: "absolute", top: 14, right: 24 }}>!</SFX>
             </Panel>
             <Panel variant="yellow" style={{ padding: 22, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
-                <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 13, letterSpacing: "0.1em", marginBottom: 8 }}>
-                  VIDEO ID
-                </div>
-                <div style={{ fontFamily: "monospace", fontSize: 14, fontWeight: 800, wordBreak: "break-all" }}>{v.id}</div>
+                <div style={{ fontWeight: 900, fontSize: 18, lineHeight: 1.4 }}>想看更大的畫面？</div>
               </div>
               <a
                 href={`https://www.youtube.com/watch?v=${v.id}`}
@@ -2207,7 +2218,7 @@ const buildWall = (works, videos, news) => {
   });
   (news || []).forEach((n) => (n.gallery || []).forEach((g, i) => {
     const yt = ytIdOf(((g.socials || []).find((s) => s.type === "yt") || {}).url);
-    add({ key: "n-" + n.slug + "-" + i, title: g.title, img: g.image || null, cats: [...wallCats(g.category)], raw: g.category, sub: g.mentor ? `指導老師：${g.mentor}` : "", link: "#/news/" + n.slug, yt });
+    add({ key: "n-" + n.slug + "-" + i, title: g.title, img: g.image || null, cats: [...wallCats(g.category)], raw: g.category, sub: g.mentor ? `指導老師：${g.mentor}` : "", link: "#/news/" + n.slug + "/work-" + String(i + 1).padStart(2, "0"), yt });
   }));
   (videos || []).forEach((v) => {
     add({ key: "v-" + v.id, title: v.title, img: `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`, cats: [...wallCats(v.category)], raw: v.category, sub: v.category || "", link: "#/videos/" + v.id, yt: v.id });
@@ -2294,6 +2305,13 @@ const WorksWall = () => {
       <div className="container">
         <BackBar />
         <DetailHeader tag="作" title="作品集牆" sub={`PORTFOLIO WALL · ${list.length} WORKS`} />
+        <a href="#/news/2026-12-05-hiding-the-moon-steam" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px 16px", padding: "12px 16px", marginBottom: 16, background: "var(--ink)", color: "var(--paper)", border: "3px solid var(--ink)", boxShadow: "4px 4px 0 var(--accent-red)", textDecoration: "none" }}>
+          <span style={{ flex: "1 1 240px", minWidth: 0 }}>
+            <span style={{ display: "block", fontWeight: 900, fontSize: 17, color: "var(--accent-yellow)" }}>這款現在就玩得到</span>
+            <span style={{ display: "block", fontWeight: 700, fontSize: 14, lineHeight: 1.6 }}>系友團隊把畢業製作《天狗：偃月之日》做成商品，已經在 Steam（電腦遊戲商店）上架。</span>
+          </span>
+          <span style={{ fontWeight: 900, fontSize: 15 }}>看他們的故事 →</span>
+        </a>
         <div role="tablist" aria-label="作品分類" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
           {WALL_CATS.map((c) => {
             const n = c === "全部" ? all.length : all.filter((it) => it.cats.includes(c)).length;
@@ -2358,7 +2376,7 @@ const PreviewWorksLink = () => {
 
 // ---------- 3. 家長懶人包 #/parents/guide ----------
 const PvSection = ({ num, title, children, variant, className }) => (
-  <div className="comic-tier tier-1">
+  <div className="comic-tier tier-1" id={"parents-" + num}>
     <Panel variant={variant || ""} className={className || ""} style={{ padding: 24 }}>
       <PvLabel color={variant === "inkbg" ? "var(--accent-yellow)" : variant === "yellow" ? "#a81c2b" : "var(--accent-red)"}>PART {num}</PvLabel>
       <div className="h-display" style={{ fontSize: "clamp(24px, 3.2vw, 34px)", lineHeight: 1.2, marginBottom: 12, color: variant === "inkbg" ? "var(--paper)" : undefined }}>{title}</div>
@@ -2371,7 +2389,7 @@ const PvStats = ({ items, dark }) => (
     {items.map((h) => (
       <div key={h.year} style={{ borderLeft: `4px solid ${dark ? "var(--accent-yellow)" : "var(--accent-red)"}`, paddingLeft: 10 }}>
         <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 30, lineHeight: 1 }}>{h.count}</div>
-        <div style={{ fontSize: 12, fontWeight: 800, marginTop: 4 }}>{h.year}</div>
+        <div style={{ fontSize: 14, fontWeight: 800, marginTop: 4 }}>{h.year}</div>
       </div>
     ))}
   </div>
@@ -2402,8 +2420,13 @@ const ParentsGuide = () => {
         <div className="comic-page">
           <div className="comic-tier tier-1">
             <Panel variant="yellow" style={{ padding: 18 }}>
-              <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.8 }}>
+              <div style={{ fontWeight: 800, fontSize: 16, lineHeight: 1.8 }}>
                 家長最常問的六件事：畢業後做什麼、能不能出國實習、有沒有獎學金、學費和住宿多少錢、設備夠不夠、怎麼聯絡系上。
+              </div>
+              <div className="parents-jump" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                {[["01", "就業"], ["02", "去日本實習"], ["03", "獎學金"], ["04", "學費與住宿"], ["05", "設備"], ["06", "交通與聯絡"]].map(([n, label]) => (
+                  <button key={n} type="button" onClick={() => { const el = document.getElementById("parents-" + n); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - siteHeaderOffset(), behavior: "instant" }); }} style={{ ...PV_BTN, minHeight: 44 }}>{label}</button>
+                ))}
               </div>
             </Panel>
           </div>
@@ -2411,23 +2434,23 @@ const ParentsGuide = () => {
           <PvSection num="01" title="就業與出路" className="bg-halftone-light">
             {emp && <>
               <PvStats items={emp.highlights} />
-              <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.8 }}>{emp.summary}</div>
-              <ul style={{ margin: "10px 0 0", paddingLeft: 20, lineHeight: 1.8, fontSize: 14, fontWeight: 600 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.8 }}>{emp.summary}</div>
+              <ul style={{ margin: "10px 0 0", paddingLeft: 20, lineHeight: 1.8, fontSize: 16, fontWeight: 600 }}>
                 {emp.groups.map((g) => <li key={g.year}>{g.year}：{g.items.join("、")}</li>)}
               </ul>
-              {emp.note && <div style={{ fontSize: 12, opacity: 0.75, marginTop: 8, lineHeight: 1.7 }}>※ {emp.note}</div>}
+              {emp.note && <div style={{ fontSize: 14, opacity: 0.9, marginTop: 8, lineHeight: 1.7 }}>※ {emp.note}</div>}
             </>}
-            {cert && <div style={{ fontSize: 14, fontWeight: 800, marginTop: 12, lineHeight: 1.7 }}>證照：{cert.subtitle}。<a href="#/stats/certifications" style={PV_LINK}>看證照成績單 →</a></div>}
-            {partners && <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6, lineHeight: 1.7 }}>業界合作：{partners.subtitle}。<a href="#/stats/partners" style={PV_LINK}>看合作夥伴 →</a></div>}
+            {cert && <div style={{ fontSize: 16, fontWeight: 800, marginTop: 12, lineHeight: 1.7 }}>證照：{cert.subtitle}。<a href="#/stats/certifications" style={PV_LINK}>看證照成績單 →</a></div>}
+            {partners && <div style={{ fontSize: 16, fontWeight: 800, marginTop: 6, lineHeight: 1.7 }}>業界合作：{partners.subtitle}。<a href="#/stats/partners" style={PV_LINK}>看合作夥伴 →</a></div>}
             <div style={{ marginTop: 12 }}><a href="#/stats/employment" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>看畢業生流向 →</a></div>
           </PvSection>
 
           <PvSection num="02" title="日本實習" variant="inkbg">
             {intl && <div style={{ color: "var(--paper)" }}>
               <PvStats items={intl.highlights} dark />
-              <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.8 }}>{intl.summary}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.8 }}>{intl.summary}</div>
               {japanList.length > 0 && (
-                <ul style={{ margin: "10px 0 0", paddingLeft: 20, lineHeight: 1.8, fontSize: 14, fontWeight: 600 }}>
+                <ul style={{ margin: "10px 0 0", paddingLeft: 20, lineHeight: 1.8, fontSize: 16, fontWeight: 600 }}>
                   {japanList.map((t) => <li key={t}>{t}</li>)}
                 </ul>
               )}
@@ -2440,10 +2463,10 @@ const ParentsGuide = () => {
 
           <PvSection num="03" title="獎學金">
             {sch && <>
-              <div style={{ fontSize: 13, fontWeight: 900, color: "var(--accent-red)" }}>{sch.title} · {sch.year} · {sch.quota}</div>
-              <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.8, marginTop: 6 }}>{sch.summary}</div>
-              <div style={{ fontSize: 14, lineHeight: 1.85, marginTop: 8, whiteSpace: "pre-line" }}>{sch.content}</div>
-              <div style={{ fontSize: 12, opacity: 0.75, marginTop: 8 }}>※ 門檻與金額依 116 學年度公告為準。</div>
+              <div style={{ fontSize: 15, fontWeight: 900, color: "var(--accent-red)" }}>{sch.title} · {sch.year} · {sch.quota}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.8, marginTop: 6 }}>{sch.summary}</div>
+              <div style={{ fontSize: 16, lineHeight: 1.85, marginTop: 8, whiteSpace: "pre-line" }}>{sch.content}</div>
+              <div style={{ fontSize: 14, opacity: 0.9, marginTop: 8 }}>※ 門檻與金額依 116 學年度公告為準。</div>
               <div style={{ marginTop: 12 }}><a href="#/admission/scholarship" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>看獎學金完整說明 →</a></div>
             </>}
           </PvSection>
@@ -2457,12 +2480,17 @@ const ParentsGuide = () => {
                 ["學校宿舍（每學期）", "10,000 到 16,000 元"],
                 ["住宿保證金（每學年）", "3,500 元"],
               ].map(([k, v]) => (
-                <div key={k} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 16px", padding: "8px 0", borderBottom: "2px dashed var(--ink)", fontSize: 15, lineHeight: 1.5 }}>
+                <div key={k} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 16px", padding: "8px 0", borderBottom: "2px dashed var(--ink)", fontSize: 16, lineHeight: 1.5 }}>
                   <dt style={{ fontWeight: 700 }}>{k}</dt><dd style={{ margin: 0, fontWeight: 900 }}>{v}</dd>
                 </div>
               ))}
             </dl>
-            <div style={{ fontSize: 14, lineHeight: 1.7, marginTop: 10 }}>以上是 115 學年度日間部的收費，住宿不含寒暑假和冷氣費。116 學年度以學校公告為準。</div>
+            <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10 }}>以上是 115 學年度日間部的收費，住宿費不含寒暑假、冷氣費和網路費。116 學年度以學校公告為準。</div>
+            <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10, padding: "10px 14px", background: "var(--accent-yellow)", border: "3px solid var(--ink)" }}>
+              <strong>政府還有補助：</strong><span>就讀私立大學日間部學士班的本國學生，修業年限內每學期減免 17,500 元（一年 35,000 元）。這項減免和其他學雜費減免只能選一種，實際金額以學校繳費單為準。</span>
+              {" "}<a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002272" target="_blank" rel="noopener" style={PV_LINK}>看教育部規定 →</a>
+            </div>
+            <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10 }}>宿舍一次住一學年。中途退宿時，退費和保證金依學校規定辦理，申請前請先看清楚。</div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
               <a href="https://www.acc.stu.edu.tw/%E5%AD%B8%E8%B2%BB%E8%A8%88%E7%AE%97/%E5%AD%B8%E9%9B%9C%E8%B2%BB%E5%B0%88%E5%8D%80/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>看學校收費標準 →</a>
               <a href="https://life.sao.stu.edu.tw/%E5%B0%B1%E5%AD%B8%E8%B2%B8%E6%AC%BE/%E5%B0%B1%E5%AD%B8%E8%B2%B8%E6%AC%BE%E7%94%B3%E8%AB%8B%E5%85%AC%E5%91%8A/" target="_blank" rel="noopener" style={PV_BTN}>就學貸款 →</a>
@@ -2474,15 +2502,15 @@ const ParentsGuide = () => {
             <div className="pv-grid">
               {labs.map((l) => (
                 <a key={l.slug} href={`#/labs/${l.slug}`} style={{ display: "block", padding: "10px 12px", border: "3px solid var(--ink)", background: "#fff", color: "var(--ink)", textDecoration: "none", boxShadow: "3px 3px 0 var(--ink)" }}>
-                  <div style={{ fontWeight: 900, fontSize: 15 }}>{l.name}</div>
-                  <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.8, marginTop: 4, lineHeight: 1.5 }}>{l.shortDesc}</div>
+                  <div style={{ fontWeight: 900, fontSize: 16 }}>{l.name}</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, opacity: 0.9, marginTop: 4, lineHeight: 1.5 }}>{l.shortDesc}</div>
                 </a>
               ))}
             </div>
           </PvSection>
 
           <PvSection num="06" title="交通與聯絡" variant="yellow">
-            {c && <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.9 }}>
+            {c && <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.9 }}>
               <div>地址：{c.address}</div>
               <div>系辦電話：<a href={"tel:" + c.phone.replace(/-/g, "")} style={PV_LINK}>{c.phone}</a> 轉分機 {c.assistant.ext}（{c.assistant.name}，{c.assistant.title}）</div>
               <div>Email：<a href={"mailto:" + c.assistant.email} style={PV_LINK}>{c.assistant.email}</a></div>
@@ -2496,8 +2524,12 @@ const ParentsGuide = () => {
 
           <div className="comic-tier tier-1">
             <Panel variant="inkbg" style={{ padding: 20, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ color: "var(--paper)", fontWeight: 900, fontSize: 17, lineHeight: 1.6 }}>交通車與宿舍申請，請看學校官網公告</div>
-              <a href="https://www.stu.edu.tw/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>前往學校官網 →</a>
+              <div style={{ color: "var(--paper)", fontWeight: 900, fontSize: 17, lineHeight: 1.6 }}>想知道更多學校生活的事</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <a href="https://omh.sao.stu.edu.tw/%e7%94%b3%e8%ab%8b-%e6%9b%b4%e6%8f%9b-%e9%80%80%e5%ae%bf/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>宿舍申請 →</a>
+                <a href="https://sites.google.com/stu.edu.tw/115-entrance-exam/%E4%BA%A4%E9%80%9A%E8%B3%87%E8%A8%8A-%E6%A8%B9%E5%BE%B7%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8" target="_blank" rel="noopener" style={PV_BTN}>到校交通 →</a>
+                <a href="#/students/guide" style={PV_BTN}>請假、諮商、急難協助 →</a>
+              </div>
             </Panel>
           </div>
           <div className="comic-tier tier-1">
@@ -2675,8 +2707,49 @@ const CampusDetail = ({ slug }) => {
 // =========================================================
 // Detail dispatcher
 // =========================================================
+// 詳細頁最下面接「下一話」，像漫畫一樣一頁接一頁看下去
+const NEXT_EPISODES = {
+  works: { to: "#/curriculum/map", title: "這些作品，四年怎麼練出來？", go: "看課程地圖" },
+  course: { to: "#/works/all", title: "學完這些，學長姐做出了什麼？", go: "看作品集牆" },
+  japan: { to: "#/stats/international", title: "學長姐去日本公司實習了！", go: "看日本實習" },
+  quiz: { to: "#/quiz/start", title: "你是動畫派，還是遊戲派？", go: "做 8 題測驗" },
+  guide: { to: "#/guide/start", title: "想加入？找出你的入學管道", go: "做 3 題找管道" },
+  visit: { to: "#/admission/visit", title: "百聞不如一見，來系上走走", go: "預約參訪" },
+};
+const nextEpisode = (type, slug) => {
+  const n = NEXT_EPISODES;
+  if (type === "news") return /japan/.test(slug) ? n.quiz : n.course;
+  if (type === "works" || type === "videos") return n.works;
+  if (type === "curriculum") return n.course;
+  if (type === "faculty") return n.course;
+  if (type === "labs") return n.course;
+  if (type === "stats") return slug === "international" ? n.quiz : n.japan;
+  if (type === "campus") return n.visit;
+  if (type === "guide" || type === "parents") return n.visit;
+  if (type === "admission") return slug === "visit" ? n.guide : n.visit;
+  return null; // 測驗、滑影片、在校指南有自己的結尾
+};
+const NextEpisode = ({ type, slug }) => {
+  const n = nextEpisode(type, slug);
+  if (!n) return null;
+  return (
+    <div className="container next-episode" style={{ paddingBottom: 32 }}>
+      <a href={n.to} data-next-episode="true" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px 20px", padding: "18px 20px", background: "var(--accent-yellow)", color: "var(--ink)", border: "5px solid var(--ink)", boxShadow: "6px 6px 0 var(--ink)", textDecoration: "none" }}>
+        <span style={{ flex: "1 1 260px", minWidth: 0 }}>
+          <span style={{ display: "inline-block", background: "var(--ink)", color: "var(--accent-yellow)", fontWeight: 900, fontSize: 14, padding: "3px 10px" }}>下一話</span>
+          <span className="h-display" style={{ display: "block", fontSize: "clamp(22px, 3.2vw, 32px)", lineHeight: 1.25, marginTop: 8 }}>{n.title}</span>
+        </span>
+        <span style={{ background: "var(--accent-red)", color: "#fff", fontWeight: 900, fontSize: 16, padding: "10px 16px", border: "3px solid var(--ink)" }}>{n.go}</span>
+      </a>
+    </div>
+  );
+};
+
 const DetailView = ({ type, slug }) => {
   React.useEffect(() => { window.scrollTo(0, 0); }, [type, slug]);
+  return <>{type === "students" && <PageTitle title="在校指南" />}<DetailPage type={type} slug={slug} /><NextEpisode type={type} slug={slug} /></>;
+};
+const DetailPage = ({ type, slug }) => {
   switch (type) {
     case "students": return <StudentGuideDetail />;
     case "news":     return <NewsDetail slug={slug} />;

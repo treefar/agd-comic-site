@@ -865,6 +865,9 @@ const JoinChapter = () => (
               <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 14, fontWeight: 800, maxWidth: 460, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)" }}>
                 統測報名已在 2026/12/21（一）17:00 截止。甄選入學和登記分發都要有統測成績。
               </div>
+              <div style={{ fontSize: 14, color: "#fff", marginTop: 10, fontWeight: 700, maxWidth: 460, lineHeight: 1.6 }}>
+                沒報統測：留意日間部單獨招生，資格與日期等簡章公告。現在高二：你要看的是 117 學年度，名額與日期之後才會公布。
+              </div>
               {/* 馬上可以做的事 */}
               <div className="join-now-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, maxWidth: 460 }}>
                 <a href="#/guide/start" style={{ flex: "1 1 180px", textAlign: "center", textDecoration: "none", background: "var(--paper)", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "10px 12px", fontWeight: 900, fontSize: 15, lineHeight: 1.3 }}>3 題找出入學管道 →</a>
@@ -1088,7 +1091,7 @@ const FooterChapter = () => (
       <div>
         <h4>系所</h4>
         <a href="#about">系所簡介</a>
-        <a href="#faculty">專任教師</a>
+        <a href="#faculty">師資陣容</a>
         <a href="#labs">實驗室與教學環境</a>
         <a href="#works">畢業展與作品</a>
       </div>

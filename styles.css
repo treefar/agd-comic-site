@@ -1,5 +1,5 @@
 /* 漫畫風系網 — 樹德動遊系 */
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Bowlby+One&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Kurenaido&family=Reggae+One&display=swap');
+/* 網頁字型改由 app.jsx 在畫面可以操作之後才載入（2026-12-22）：手機 4G 時字型檔會和網站程式搶頻寬，選單要等 16 秒才有反應 */
 
 :root {
   --paper: #f4ecd8;
@@ -1508,4 +1508,29 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
  #root .floating-cta{right:2px!important;}
  #root .floating-cta a{writing-mode:vertical-rl;padding:10px 6px!important;font-size:13px!important;border-width:2px!important;box-shadow:2px 2px 0 var(--ink)!important;}
  #root .floating-cta a[href="#/guide/start"]{display:none!important;}
+}
+
+/* 列印（2026-12-22）：老師、家長常把頁面印出來，拿掉導覽、浮動鈕與動畫 */
+@media print {
+  @page { margin: 10mm; }
+  .topnav, .floating-cta, .next-episode, .curriculum-hint, .foot { display: none !important; }
+  * { animation: none !important; box-shadow: none !important; }
+  .comic-tier, .panel { break-inside: avoid; }
+  .curriculum-scroll { overflow: visible !important; }
+  .curriculum-grid { min-width: 0 !important; width: 100% !important; zoom: 0.62; }
+}
+
+/* 英日文版與內頁載入中（2026-12-22） */
+.site-booting #root > * { display: none !important; }
+.site-booting #root::before { content: "載入中　Loading　読み込み中"; display: block; padding: 40vh 20px; text-align: center; font-size: 20px; font-weight: 900; }
+
+/* 系統開啟「減少動態」時，泡泡與狀聲詞不要一直晃 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .sfx, .bubble, [class*="--anim-"] { animation: none !important; }
+}
+
+/* 觸控裝置：返回連結加大到好點的高度 */
+@media (max-width: 1180px) {
+  #root a.back-link { display: inline-flex; align-items: center; min-height: 44px; }
 }

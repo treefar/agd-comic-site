@@ -105,6 +105,9 @@ if (!verComment.test(html)) fail("找不到 BUILD_VER 註解，無法定位 scri
 html = html.replace(verComment, MARK + "\n");
 // 用函式回傳取代字串，資料裡的 $ 才不會被當成取代符號
 html = html.replace(MARK, () => `<script>window.__AGD_PRERENDERED__ = true;window.__AGD_SEED__ = ${SEED_SCRIPT};</script>\n<script src="${bundleName}"></script>`);
+// 網站程式優先下載（字型與圖片排後面）
+html = html.replace('<link rel="stylesheet" href="styles.css', () => `<link rel="preload" as="script" href="${bundleName}" fetchpriority="high" />\n<link rel="stylesheet" href="styles.css`);
+if (!html.includes('rel="preload" as="script"')) fail("沒有成功加入程式的優先下載標記");
 // unpkg preconnect 已無用
 html = html.replace(/[ \t]*<!-- 預先連線到 React \/ Babel CDN[^\n]*-->\r?\n/, "").replace(/[ \t]*<link rel="preconnect" href="https:\/\/unpkg\.com"[^>]*\/>\r?\n/, "");
 if (!html.includes('<div id="root"></div>')) fail("模板找不到 <div id=\"root\"></div>");

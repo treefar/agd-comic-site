@@ -26,7 +26,9 @@
 <link rel="dns-prefetch" href="https://www.dgd.stu.edu.tw" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bangers&amp;family=Bowlby+One&amp;family=Noto+Sans+TC:wght@400;500;700;900&amp;family=Zen+Kurenaido&amp;family=Reggae+One&amp;display=swap" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&amp;family=Bowlby+One&amp;family=Noto+Sans+TC:wght@400;500;700;900&amp;family=Zen+Kurenaido&amp;family=Reggae+One&amp;display=swap" /></noscript>
+<!-- 英日文版與內頁：預先產生的 HTML 是中文首頁，程式接手前先顯示「載入中」，不要閃出不相干的畫面 -->
+<script>if(location.hash.indexOf("#/")===0||/[?&]lang=(en|ja)/.test(location.search)){document.documentElement.classList.add("site-booting");setTimeout(function(){document.documentElement.classList.remove("site-booting")},30000)}</script>
 <link rel="stylesheet" href="styles.css?v=20261022students" />
 <link rel="stylesheet" href="student-guide.css?v=20261022students" />
 <link rel="stylesheet" href="faculty-portrait.css?v=20261022portrait" />

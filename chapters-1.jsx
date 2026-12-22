@@ -23,10 +23,9 @@ const HeroChapter = () => (
               padding: "36px 36px 120px 36px"
             }}>
               <div style={{
-                fontFamily: "'Bangers',sans-serif",
-                color: "var(--accent-red)", fontSize: 22,
-                letterSpacing: "0.1em", textShadow: "2px 2px 0 var(--ink)"
-              }}>SHU-TE UNIVERSITY · DEPT. OF ANIMATION & GAME DESIGN</div>
+                fontFamily: "'Noto Sans TC',sans-serif", fontWeight: 900,
+                color: "var(--accent-red)", fontSize: 14, lineHeight: 1.4
+              }}>樹德科技大學動畫與遊戲設計系 · 高雄燕巢</div>
               <h1 id="hero-title" className="h-display h-jojo" style={{
                 fontSize: "clamp(72px, 10vw, 140px)", margin: "10px 0 0"
               }}>
@@ -138,6 +137,8 @@ const HeroChapter = () => (
               <div className="h-display" style={{ fontSize: "clamp(20px, 2.6vw, 28px)", lineHeight: 1.25, marginBottom: 12 }}>想來念動遊系？先看這裡</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 148px), 1fr))", gap: 10 }}>
                 {[
+                  { q: "學長姐做了什麼？", s: "看得獎動畫和遊戲", to: "#/works/all", bg: "var(--ink)", c: "var(--accent-yellow)" },
+                  { q: "想去日本實習？", s: "已經辦到第 9 屆", to: "#/stats/international", bg: "#fff", c: "var(--ink)" },
                   { q: "怎麼報名？", s: "六個管道和日期", to: "#join", bg: "var(--accent-red)", c: "#fff" },
                   { q: "不太會畫，可以念嗎？", s: "可以，看看為什麼", to: "#can-draw", bg: "var(--accent-yellow)", c: "var(--ink)" },
                   { q: "畢業做什麼工作？", s: "看學長姐的職務", to: "#alumni", bg: "var(--accent-blue)", c: "#fff" },
@@ -149,7 +150,10 @@ const HeroChapter = () => (
                   </a>
                 ))}
               </div>
-              <a href="#/parents/guide" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, marginTop: 8, color: "var(--ink)", fontWeight: 900, fontSize: 15 }}>家長看這裡：學費、住宿、就業</a>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0 22px", marginTop: 8 }}>
+                <a href="#/parents/guide" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--ink)", fontWeight: 900, fontSize: 15 }}>學費、獎學金、住宿、就業（家長也看這裡）→</a>
+                <a href="#/admission/visit" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--ink)", fontWeight: 900, fontSize: 15 }}>高中職老師：帶學生參訪、招生聯絡窗口 →</a>
+              </div>
             </div>
           </Panel>
         </div>
@@ -552,10 +556,10 @@ const NewsChapter = () => (
                   7 部畢業專題　14 件入圍
                 </div>
               </div>
-              <div onClick={goLocal("news", "2026-04-29-awards-showcase")}
-                style={{ fontFamily: "'Bangers',sans-serif", fontSize: 13, letterSpacing: "0.1em", color: "var(--accent-yellow)", cursor: "pointer" }}>
+              <a href="#/news/2026-04-29-awards-showcase"
+                style={{ display: "inline-flex", alignItems: "center", minHeight: 44, textDecoration: "none", fontFamily: "'Bangers',sans-serif", fontSize: 14, letterSpacing: "0.1em", color: "var(--accent-yellow)", cursor: "pointer" }}>
                 看完整內文 →
-              </div>
+              </a>
             </div>
             <div style={{
               position: "relative",
@@ -564,8 +568,9 @@ const NewsChapter = () => (
               gap: 10
             }}>
               {AWARDS_WORKS.map((w, i) => (
-                <div key={i}
+                <div key={i} role="link" tabIndex={0}
                   onClick={() => { window.location.hash = "#/news/2026-04-29-awards-showcase/work-" + w.rank; }}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.click(); }}
                   style={{
                     cursor: "pointer",
                     border: "3px solid var(--ink)",
@@ -819,6 +824,25 @@ const AboutChapter = () => (
                 <a href="#/curriculum/map" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "#fff", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>看四年上什麼課 →</a>
                 <a href="#alumni" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "4px 14px", background: "#fff", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", textDecoration: "none", fontWeight: 900, fontSize: 15 }}>看學長姐在做什麼 →</a>
               </div>
+            </div>
+          </Panel>
+        </div>
+
+        {/* 2026-12-22：考生常擔心的三件事，答案依 115 學年度課程表 */}
+        <div className="comic-tier tier-1" style={{ minHeight: 0 }}>
+          <Panel className="bg-halftone-light" style={{ padding: "clamp(16px, 3vw, 28px)" }}>
+            <h3 className="h-display" style={{ fontSize: "clamp(24px, 3.4vw, 36px)", lineHeight: 1.25, margin: "0 0 14px" }}>還有點擔心？先看這三題</h3>
+            <div data-worry-answers="true" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 14 }}>
+              {[
+                ["動畫和遊戲都學，會不會兩邊都學不精？", "前兩年先打底，兩邊都碰到。選修分成動畫、遊戲、美術、跨域四個方向，建議至少挑一個一路學深。大四再用畢業專題，做出一件完整的作品。"],
+                ["我只想畫圖，適合嗎？", "可以往美術方向走，有漫畫、色彩、繪畫技法的課。不過必修也有數位媒體、動畫和遊戲的實作，所以不會四年都只畫圖。"],
+                ["沒碰過程式和 3D 軟體，跟得上嗎？", "大一就有影像處理、基礎程式設計、基礎電腦動畫，從基礎開始學。每個人都會上一門應用程式設計，其他程式課是選修，不走遊戲程式也可以選別的方向。"],
+              ].map(([q, a]) => (
+                <div key={q} style={{ background: "#fff", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", padding: "14px 16px" }}>
+                  <div style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.5 }}>{q}</div>
+                  <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.8, marginTop: 6 }}>{a}</div>
+                </div>
+              ))}
             </div>
           </Panel>
         </div>

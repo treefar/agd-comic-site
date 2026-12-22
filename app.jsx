@@ -229,4 +229,12 @@ if (typeof document !== "undefined") {
     container.textContent = "";
     ReactDOM.createRoot(container).render(<App />);
   }
+  document.documentElement.classList.remove("site-booting");
+  // 先讓選單和按鈕可以用，再下載中文字型（檔案多）；字型到之前先用手機或電腦內建的字
+  setTimeout(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Bangers&family=Bowlby+One&family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Kurenaido&family=Reggae+One&display=swap";
+    document.head.appendChild(link);
+  }, 0);
 }
