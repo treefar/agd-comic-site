@@ -2337,7 +2337,7 @@ const SITE_EN_MESSAGES = {
   "學費與住宿": "Fees and housing",
   "設備": "Facilities",
   "政府還有補助：": "Government support: ",
-  "依教育部規定，就讀私立大學日間部學士班的本國學生，修業年限內每學期減免 17,500 元（一年 35,000 元）。這項減免和其他學雜費減免只能選一種，本校的辦理方式和實際金額，請向學校會計室確認。": "Under Ministry of Education rules, Taiwanese students in day-division bachelor’s programs at private universities get NT$ 17,500 off per semester (NT$ 35,000 a year) within the standard study period. It cannot be combined with other tuition waivers. Please check with the university’s accounting office for how it is applied here and the final amount.",
+  "本國學生就讀日間部四技，修業年限內每學期都有政府減免 17,500 元（一年 35,000 元）。這項減免和其他學雜費減免只能選一種，實際金額以學校繳費單為準。": "Taiwanese students in our four-year day program get a government reduction of NT$ 17,500 every semester (NT$ 35,000 a year) within the standard study period. It cannot be combined with other tuition waivers. The university’s bill shows the final amount.",
   "看教育部規定 →": "Ministry of Education rules (Chinese) →",
   "新生有保障床位，每年 8 月在新生入學網申請。宿舍一次住一學年，寒暑假不包括在內。中途退宿時，退費和保證金依學校規定辦理，申請前請先看清楚。": "New students are guaranteed a bed and apply every August on the university’s new-student website. Contracts run for one academic year, not including winter and summer breaks. If a student moves out early, refunds and the deposit follow university rules. Please read them before applying.",
   "想知道更多學校生活的事": "More about campus life",

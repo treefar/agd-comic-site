@@ -2494,7 +2494,7 @@ const ParentsGuide = () => {
             </dl>
             <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10 }}>以上是 115 學年度日間部的收費，住宿費不含寒暑假、冷氣費和網路費。116 學年度以學校公告為準。</div>
             <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10, padding: "10px 14px", background: "var(--accent-yellow)", border: "3px solid var(--ink)" }}>
-              <strong>政府還有補助：</strong><span>依教育部規定，就讀私立大學日間部學士班的本國學生，修業年限內每學期減免 17,500 元（一年 35,000 元）。這項減免和其他學雜費減免只能選一種，本校的辦理方式和實際金額，請向學校會計室確認。</span>
+              <strong>政府還有補助：</strong><span>本國學生就讀日間部四技，修業年限內每學期都有政府減免 17,500 元（一年 35,000 元）。這項減免和其他學雜費減免只能選一種，實際金額以學校繳費單為準。</span>
               {" "}<a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002272" target="_blank" rel="noopener" style={PV_LINK}>看教育部規定 →</a>
             </div>
             <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10 }}>新生有保障床位，每年 8 月在新生入學網申請。宿舍一次住一學年，寒暑假不包括在內。中途退宿時，退費和保證金依學校規定辦理，申請前請先看清楚。</div>

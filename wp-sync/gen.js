@@ -22,7 +22,7 @@
   const EN = {
     專長: 'SKILLS', 研究領域: 'RESEARCH', 授課科目: 'COURSES', 學歷: 'EDU', 證照: 'CERTS', 經歷: 'CAREER',
     指導與榮譽: 'ACHIEVEMENTS', 著作: 'PAPERS', 重點提醒: 'NOTES', 準備方向: 'PREP', 重要時程: 'SCHEDULE',
-    費用: 'FEES', 聯絡窗口: 'CONTACT', 相關連結: 'LINKS', 學習軸線: 'TRACKS', 各學期課程: 'STAGES',
+    費用: 'FEES', 聯絡窗口: 'CONTACT', '高中職老師，歡迎帶班來參訪': 'FOR TEACHERS', 相關連結: 'LINKS', 學習軸線: 'TRACKS', 各學期課程: 'STAGES',
     系所特色: 'FEATURES', 三大學習主軸: 'STREAMS', 延伸閱讀: 'MORE', 預約參訪: 'VISIT',
     專書: 'BOOKS', 學校教師資料: 'SCHOOL DATA', 創新教材: 'MATERIALS', 業師協同教學: 'CO-TEACHING',
   };
