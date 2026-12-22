@@ -166,6 +166,20 @@ for (const [id, t] of Object.entries(WP_TITLE)) {
   }
 }
 
+// 13b. 專任教師名單頁（25）不列首頁隱藏的老師；名單以漫畫版 HIDDEN_FROM_HOME 為準（2026-12-22）
+{
+  const m = /const HIDDEN_FROM_HOME = (\[[^\]]*\])/.exec(readFileSync(join(here, '..', 'chapters-2.jsx'), 'utf8'));
+  ok(m, '找不到漫畫版的 HIDDEN_FROM_HOME');
+  const hidden = m ? JSON.parse(m[1]) : [];
+  const list = pages.find((x) => x.id === 25).html;
+  let shown = 0;
+  for (const f of D.faculty) {
+    const hide = hidden.includes(f.slug) || hidden.includes(f.name);
+    if (!hide) shown++;
+    ok(list.includes(`?page_id=${f.id}"`) === !hide, `專任教師名單頁的 ${f.name} 應${hide ? '隱藏' : '列出'}`);
+  }
+  ok(list.includes(`共 ${shown} 位專任教師`), `專任教師名單頁的人數不是 ${shown} 位`);
+}
 // 14. 業界派老師人數（2026-12-21 使用者裁定 10 位），要和漫畫版一致
 for (const id of [23, 7141]) ok(pages.find((x) => x.id === id).html.includes('<li>10 位業界派老師</li>'), `頁 ${id} 的業界派老師人數不是 10 位`);
 ok(/num: "10", unit: "位", label: "業界派老師"/.test(readFileSync(join(here, '..', 'chapters-1.jsx'), 'utf8')), '漫畫版的業界派老師人數不是 10 位');
