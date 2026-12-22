@@ -106,7 +106,7 @@ const HeroChapter = () => (
                   fontSize: 13, cursor: "pointer", transform: "rotate(-2deg)",
                   border: "3px solid var(--accent-red)"
                 }}>
-                  🥇 全台<b style={{ color: "var(--accent-red)" }}>第一所</b>動畫與遊戲科系
+                  🥇 全台<b style={{ color: "var(--accent-red)" }}>第一所</b>數位遊戲設計系
                 </Bubble>
               </a>
               <a href="#/stats/international" style={{ textDecoration: "none" }}>

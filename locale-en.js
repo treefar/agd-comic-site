@@ -1553,7 +1553,6 @@ const SITE_EN_MESSAGES = {
   "翻開第一格 ↓": "Open the first panel ↓",
   "🥇 全台": "🥇 Taiwan's ",
   "第一所": " FIRST ",
-  "動畫與遊戲科系": " animation & game department",
   "🇯🇵 日本海外實習 · 第 9 屆": "🇯🇵 Japan internships · 9th cohort",
   "🎬 12 間實驗室 · 動作捕捉／虛擬製片棚": "🎬 12 labs · Motion capture & virtual production",
   "創系": "Founded",
