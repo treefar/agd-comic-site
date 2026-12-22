@@ -135,13 +135,15 @@ const HeroChapter = () => (
           <Panel style={{ padding: 16 }}>
             <div data-quick-answers="true">
               <div className="h-display" style={{ fontSize: "clamp(20px, 2.6vw, 28px)", lineHeight: 1.25, marginBottom: 12 }}>想來念動遊系？先看這裡</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 148px), 1fr))", gap: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(148px, 22%), 1fr))", gap: 10 }}>
                 {[
                   { q: "學長姐做了什麼？", s: "看得獎動畫和遊戲", to: "#/works/all", bg: "var(--ink)", c: "var(--accent-yellow)" },
                   { q: "想去日本實習？", s: "已經辦到第 9 屆", to: "#/stats/international", bg: "#fff", c: "var(--ink)" },
+                  { q: "四年學什麼？", s: "看課程地圖", to: "#/curriculum/map", bg: "var(--accent-yellow)", c: "var(--ink)" },
                   { q: "怎麼報名？", s: "六個管道和日期", to: "#join", bg: "var(--accent-red)", c: "#fff" },
-                  { q: "不太會畫，可以念嗎？", s: "可以，看看為什麼", to: "#can-draw", bg: "var(--accent-yellow)", c: "var(--ink)" },
+                  { q: "不太會畫，可以念嗎？", s: "可以，看看為什麼", to: "#can-draw", bg: "#fff", c: "var(--ink)" },
                   { q: "畢業做什麼工作？", s: "看學長姐的職務", to: "#alumni", bg: "var(--accent-blue)", c: "#fff" },
+                  { q: "學費和住宿多少錢？", s: "家長也看這裡", to: "#/parents/guide", bg: "var(--accent-yellow)", c: "var(--ink)" },
                   { q: "想來看看？", s: "每週六可以預約", to: "#/admission/visit", bg: "#fff", c: "var(--ink)" },
                 ].map((x) => (
                   <a key={x.to} href={x.to} style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 4, minHeight: 78, padding: "10px 12px", textDecoration: "none", background: x.bg, color: x.c, border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", fontFamily: "'Noto Sans TC',sans-serif" }}>
@@ -151,7 +153,6 @@ const HeroChapter = () => (
                 ))}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0 22px", marginTop: 8 }}>
-                <a href="#/parents/guide" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--ink)", fontWeight: 900, fontSize: 15 }}>學費、獎學金、住宿、就業（家長也看這裡）→</a>
                 <a href="#/admission/visit" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--ink)", fontWeight: 900, fontSize: 15 }}>高中職老師：帶學生參訪、招生聯絡窗口 →</a>
               </div>
             </div>

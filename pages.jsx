@@ -131,7 +131,7 @@ const DetailHeader = ({ tag, title, sub }) => (
 const BackBar = ({ label = "回首頁" }) => (
   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 0", borderBottom: "3px dashed var(--ink)", marginBottom: 24, fontFamily: "'Bangers',sans-serif", letterSpacing: "0.08em", fontSize: 14 }}>
     <a href="#" className="back-link" style={{ color: "var(--ink)", textDecoration: "none" }}>← {label}</a>
-    <span style={{ opacity: 0.5 }}>樹德動遊系 — DETAIL CHAPTER</span>
+    <span className="print-source">{typeof window === "undefined" ? "" : decodeURI(window.location.href)}</span>
   </div>
 );
 
@@ -849,7 +849,7 @@ const AdmissionDetail = ({ slug }) => {
   const a = data.find(x => x.slug === slug);
   if (!a) return <NotFound type="招生管道" slug={slug} />;
   return (
-    <section className="chapter">
+    <section className="chapter print-plain">
       <div className="container">
         <BackBar />
         <DetailHeader tag="招" title={a.title} sub={[a.year, a.quota].filter(Boolean).join(" · ")} />
@@ -1011,7 +1011,7 @@ const AdmissionDetail = ({ slug }) => {
               <Panel variant="red" style={{ padding: 28, position: "relative" }}>
                 <SFX color="yellow" rotate={-8} size={42} style={{ position: "absolute", top: 14, right: 22 }}>注意！</SFX>
                 <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 13, letterSpacing: "0.12em", marginBottom: 6, color: "#fff" }}>
-                  ⚠️ KEY NOTES · 重要提醒
+                  ⚠️ 重要提醒
                 </div>
                 <div className="h-display" style={{ fontSize: 24, marginBottom: 16, color: "#fff" }}>
                   別漏看這些關鍵點！
@@ -1041,7 +1041,7 @@ const AdmissionDetail = ({ slug }) => {
               <Panel className="bg-halftone-red" style={{ padding: 28, position: "relative" }}>
                 <SFX color="yellow" rotate={-6} size={42} style={{ position: "absolute", top: 14, right: 22 }}>重點！</SFX>
                 <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 13, letterSpacing: "0.12em", marginBottom: 6 }}>
-                  STU FOCUS · 樹德動遊系獨家
+                  準備重點
                 </div>
                 <div className="h-display" style={{ fontSize: 26, marginBottom: 16 }}>
                   本系應對重點 — 你需要知道這些
@@ -1690,7 +1690,7 @@ const CurriculumDetail = () => {
   const yearStartIdx = new Set([0, 2, 4, 6]);
 
   return (
-    <section className="chapter">
+    <section className="chapter print-plain">
       <div className="container">
         <BackBar />
         <DetailHeader tag="課" title="課程地圖 · CURRICULUM MAP" sub={data.yearTag} />
@@ -2420,7 +2420,7 @@ const ParentsGuide = () => {
   const c = visit && visit.contact;
   const mapUrl = c ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.address) : null;
   return (
-    <section className="chapter">
+    <section className="chapter print-plain">
       <div className="container">
         <BackBar />
         <DetailHeader tag="家" title="家長懶人包" sub="孩子想讀動畫與遊戲設計？先看這頁" />
@@ -2473,6 +2473,7 @@ const ParentsGuide = () => {
               <div style={{ fontSize: 15, fontWeight: 900, color: "var(--accent-red)" }}>{sch.title} · {sch.year} · {sch.quota}</div>
               <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.8, marginTop: 6 }}>{sch.summary}</div>
               <div style={{ fontSize: 16, lineHeight: 1.85, marginTop: 8, whiteSpace: "pre-line" }}>{sch.content}</div>
+              <div style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.8, marginTop: 8 }}>📌 這項獎學金看聯合登記分發的第一志願。116 學年度本系登記分發一般名額是 3 名（設計、資電、商管各 1 名）</div>
               <div style={{ fontSize: 14, opacity: 0.9, marginTop: 8 }}>※ 門檻與金額依 116 學年度公告為準。</div>
               <div style={{ marginTop: 12 }}><a href="#/admission/scholarship" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>看獎學金完整說明 →</a></div>
             </>}
@@ -2484,6 +2485,7 @@ const ParentsGuide = () => {
                 ["每學期學雜費", "53,390 元"],
                 ["大一電腦網路費（每學期）", "1,000 元"],
                 ["學生保險費（每學期）", "846 元"],
+                ["大一每學期合計（不含住宿）", "55,236 元"],
                 ["學校宿舍（每學期）", "10,000 到 16,000 元"],
                 ["住宿保證金（每學年）", "3,500 元"],
               ].map(([k, v]) => (

@@ -834,6 +834,62 @@ const AlumniNow = () => {
   );
 };
 
+// 招生一覽表（2026-12-22）：給學生和老師一次看完六個管道。名額、報名、放榜都讀 data/admission.json，只有「看什麼成績」寫在這裡
+const ROUTE_ROWS = [
+  ["special-selection", "書面審查"],
+  ["tech-star", "在校成績比序"],
+  ["tech-elite", "書面審查 100%"],
+  ["selection", "備審資料 60%、專題實作 35%、統測 5%"],
+  ["joint", "統測加權分數"],
+  ["day-independent", "等簡章公告"],
+];
+const printRoutes = () => {
+  const src = document.getElementById("routes-sheet");
+  if (!src) return;
+  document.getElementById("print-sheet")?.remove();
+  const sheet = document.createElement("div");
+  sheet.id = "print-sheet";
+  sheet.innerHTML = src.innerHTML;
+  document.body.appendChild(sheet);
+  document.body.classList.add("print-routes");
+  const done = () => { document.body.classList.remove("print-routes"); sheet.remove(); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+};
+const RoutesTable = () => {
+  const data = useDataset("admission");
+  if (!data || !data.length) return null;
+  const rows = ROUTE_ROWS.map(([slug, how]) => ({ a: data.find((x) => x.slug === slug), how })).filter((r) => r.a);
+  // 英文版的資料整份換成英文，放榜改用中文與英文關鍵字都認
+  const result = (a) => { const hit = (a.timeline || []).filter((x) => /放榜|Placement results|results? (announced|released)/i.test(x.label)).pop(); return hit ? hit.date : "等簡章公告"; };
+  return (
+    <div className="comic-tier tier-1" style={{ minHeight: 0 }}>
+      <Panel style={{ padding: 18 }}>
+        <div id="routes-sheet">
+          <h3 className="h-display" style={{ fontSize: "clamp(20px, 2.6vw, 28px)", lineHeight: 1.25, margin: "0 0 10px" }}>116 學年度動遊系招生一覽</h3>
+          <table className="routes-table">
+            <thead><tr><th>管道</th><th>名額</th><th>報名時間</th><th>放榜</th><th>看什麼成績</th></tr></thead>
+            <tbody>
+              {rows.map(({ a, how }) => (
+                <tr key={a.slug}>
+                  <th scope="row"><a href={"#/admission/" + a.slug}>{a.title}</a></th>
+                  <td data-label={siteText("名額")}>{a.quota}</td>
+                  <td data-label={siteText("報名時間")}>{a.schedule_short || "報名已截止"}</td>
+                  <td data-label={siteText("放榜")}>{result(a)}</td>
+                  <td data-label={siteText("看什麼成績")}>{how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.6, margin: "10px 0 0" }}>名額與日期以各管道招生簡章為準。想問問題，請打系辦 07-6158000 分機 6102。</p>
+          <p className="print-source">樹德科技大學動畫與遊戲設計系　https://www.dgd.stu.edu.tw/</p>
+        </div>
+        <button type="button" onClick={printRoutes} style={{ marginTop: 12, minHeight: 44, padding: "8px 16px", background: "var(--accent-yellow)", color: "var(--ink)", border: "3px solid var(--ink)", boxShadow: "3px 3px 0 var(--ink)", fontWeight: 900, fontSize: 15, fontFamily: "'Noto Sans TC',sans-serif", cursor: "pointer" }}>列印這張表</button>
+      </Panel>
+    </div>
+  );
+};
+
 const JoinChapter = () => (
   <section className="chapter" id="join" data-screen-label="07 Join">
     <div className="container">
@@ -889,10 +945,10 @@ const JoinChapter = () => (
                 <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 12, letterSpacing: "0.1em", opacity: 0.85 }}>OPTION 0{i + 1} · 116 學年度</div>
                 <div>
                   <div className="h-display" style={{ fontSize: 22 }}>{o.t}</div>
-                  <div style={{ fontSize: 12, fontWeight: 800, marginTop: 4, opacity: 0.85, lineHeight: 1.5 }}>名額 · {o.q}</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, marginTop: 4, lineHeight: 1.5 }}>名額 · {o.q}</div>
                   <div style={{ fontSize: 14, fontWeight: 900, marginTop: 4, lineHeight: 1.45 }}>{o.d}</div>
                 </div>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }}>看名額與說明 →</div>
+                <div style={{ fontSize: 14, fontWeight: 900, textDecoration: "underline" }}>看名額與說明 →</div>
               </Panel>
             ))}
           </div>
@@ -938,13 +994,15 @@ const JoinChapter = () => (
               <div style={{ fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em", opacity: 0.85 }}>OPTION 0{i + 4} · 116 學年度</div>
               <div>
                 <div className="h-display" style={{ fontSize: 19, lineHeight: 1.15 }}>{o.t}</div>
-                <div style={{ fontSize: 11, fontWeight: 700, marginTop: 6, opacity: 0.85, lineHeight: 1.5 }}>名額 · {o.q}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6, lineHeight: 1.5 }}>名額 · {o.q}</div>
                 <div style={{ fontSize: 14, fontWeight: 900, marginTop: 4, lineHeight: 1.45 }}>{o.d}</div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }}>看名額與說明 →</div>
+              <div style={{ fontSize: 14, fontWeight: 900, textDecoration: "underline" }}>看名額與說明 →</div>
             </Panel>
           ))}
         </div>
+
+        <RoutesTable />
 
         {/* TIER 2.3 — 境外生招生（使用者 2026-12-16：加上管道、日期、電話，不寫名額）；日期來源：國際處網頁與 116 簡章（2026-12-16 核對），過期要換 */}
         <div className="comic-tier tier-1 tier-short">

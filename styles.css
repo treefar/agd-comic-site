@@ -1534,3 +1534,35 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 @media (max-width: 1180px) {
   #root a.back-link { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* 招生一覽表（2026-12-22）：手機改成一個管道一塊，不用左右滑 */
+.print-source { display: none; }
+#print-sheet { display: none; }
+.routes-table { width: 100%; border-collapse: collapse; font-family: 'Noto Sans TC', sans-serif; font-size: 15px; line-height: 1.55; background: #fff; }
+.routes-table th, .routes-table td { border: 2px solid var(--ink); padding: 8px 10px; text-align: left; vertical-align: top; }
+.routes-table thead th { background: var(--ink); color: var(--accent-yellow); }
+.routes-table a { color: inherit; font-weight: 900; }
+.routes-table tbody th { min-width: 7em; }
+@media screen and (max-width: 760px) {
+  .routes-table thead { display: none; }
+  .routes-table, .routes-table tbody, .routes-table tr, .routes-table th, .routes-table td { display: block; }
+  .routes-table tr { border: 3px solid var(--ink); margin-bottom: 10px; }
+  .routes-table th, .routes-table td { border: 0; padding: 5px 10px; }
+  .routes-table tbody th { background: var(--accent-yellow); font-size: 17px; }
+  .routes-table tbody th a { display: flex; align-items: center; min-height: 40px; }
+  .routes-table td::before { content: attr(data-label) "："; font-weight: 900; }
+}
+
+/* 招生與家長頁列印：白底黑字、印出網址，裝飾不印 */
+@media print {
+  body::before, .print-plain .h-jojo::before { display: none !important; }
+  body { background: #fff !important; }
+  .print-plain .h-jojo { filter: none !important; transform: none !important; }
+  body.print-routes > *:not(#print-sheet) { display: none !important; }
+  body.print-routes #print-sheet { display: block; color: #000; }
+  .print-source { display: block !important; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: 0; color: #000; overflow-wrap: anywhere; }
+  .routes-table thead th { background: #fff !important; color: #000 !important; }
+  .back-link, .print-plain .sfx, .print-plain .bubble, .print-plain .bg-speedlines, .print-plain button { display: none !important; }
+  .print-plain .panel, .print-plain .panel *, .print-plain .chapter-header * { background-color: transparent !important; background-image: none !important; color: #000 !important; opacity: 1 !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+  .print-plain .panel a[href^="http"]:not([href*="%"])::after { content: "（" attr(href) "）"; font-size: 10px; font-weight: 400; overflow-wrap: anywhere; }
+}
