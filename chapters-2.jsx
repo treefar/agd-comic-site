@@ -954,7 +954,7 @@ const JoinChapter = () => (
                 <div className="h-display" style={{ fontSize: 24, lineHeight: 1.2 }}>境外生招生</div>
                 <div style={{ fontSize: 14, fontWeight: 800, marginTop: 6, lineHeight: 1.6 }}>外國學生、僑生、港澳生，都可以申請動遊系</div>
                 <div style={{ fontSize: 14, fontWeight: 700, marginTop: 6, lineHeight: 1.7 }}>
-                  <div>僑生、港澳生：報名 2026/12/28 到 2027/1/5</div>
+                  <div>僑生、港澳生：報名 2026/12/28 到 2027/1/5（以簡章為準）</div>
                   <div>外國學生：2027 年 2 月入學，報名到 2027/1/15</div>
                   <div>國際及兩岸事務處 07-6158000 分機 1609、1610、1611</div>
                 </div>
