@@ -217,13 +217,14 @@ const StaffCard = ({ s }) => (
   </Panel>
 );
 
-// 首頁師資區不顯示的老師（本學期沒有排課），人數統計同步扣除
+// 首頁師資區不顯示的老師（本學期沒有排課），人數統計同步扣除。
+// 要和 data/hidden-faculty.json 一致（tests/hidden-faculty.test.cjs 會核對）；個人頁由 build.mjs 依同一份名單下架（2026-12-22 使用者指示）
 const HIDDEN_FROM_HOME = ["陳寀瑜", "蔣天華", "尹立", "chentsaiyu", "chiangtienhua", "yinli"];
 
 const FacultyChapter = () => {
   // 優先讀本地 data/faculty.json（含完整 research/courses/achievements），fallback 用上方 FACULTY
   const remote = useDataset ? useDataset("faculty") : null;
-  // 本學期沒有排課的老師不放首頁（2026-12-05 使用者指示）；個人頁與 faculty.json 保留
+  // 本學期沒有排課的老師不放首頁（2026-12-05 使用者指示）；faculty.json 正本保留，方便日後恢復
   const list = (remote && remote.length ? remote : FACULTY).filter((f) => !HIDDEN_FROM_HOME.includes(f.name) && !HIDDEN_FROM_HOME.includes(f.slug));
   const remoteStaff = useDataset ? useDataset("staff") : null;
   const staff = remoteStaff && remoteStaff.length ? remoteStaff : STAFF;

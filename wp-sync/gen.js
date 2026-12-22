@@ -204,15 +204,10 @@
   const chips = (s) => `<p class="agdc-chips">${String(s || '').split(/\s*\/\s*/).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(' ')}</p>`;
 
   // 角色卡牆：一位老師一張卡（取代原本 5 欄表格，手機不再擠成一字一行）
-  // 名單頁不列的老師，要和漫畫版 chapters-2.jsx 的 HIDDEN_FROM_HOME 一致（check.mjs 會核對）；個人頁保留
-  // 2026-12-05 使用者指示首頁拿掉，2026-12-22 使用者指出 WordPress 版漏改
-  const HIDDEN_FROM_LIST = ['chentsaiyu', 'chiangtienhua', 'yinli'];
-
   function facultyList(D) {
-    const shown = D.faculty.filter((f) => !HIDDEN_FROM_LIST.includes(f.slug));
     // 照片用 WordPress 自動產生的 300×300 小圖（每張約 40 KB；原圖 1024px 約 130 KB），捲到才載入
     const thumb = (u) => String(u || '').replace(/-1024x1024(\.\w+)$/, '-300x300$1');
-    const cards = shown.map((f) => [
+    const cards = D.faculty.map((f) => [
       `<li class="agdc-card">`,
       `<p class="agdc-card-name">${a(SITE + '?page_id=' + f.id, f.name)}<small>${esc(f.en || '')}</small></p>`,
       `<div class="agdc-card-body">`,
@@ -227,7 +222,7 @@
       `</li>`,
     ].filter(Boolean).join('\n'));
     // 頁面標題已是「專任教師」，人數改放導言，不再重複一個標題
-    return join(`<p class="agdc-lead">共 ${shown.length} 位專任教師，點姓名看個人頁。</p>`, `<ul class="agdc-cast">\n${cards.join('\n')}\n</ul>`, src('#faculty'));
+    return join(`<p class="agdc-lead">共 ${D.faculty.length} 位專任教師，點姓名看個人頁。</p>`, `<ul class="agdc-cast">\n${cards.join('\n')}\n</ul>`, src('#faculty'));
   }
 
   // 學校教師資料系統的短代碼代碼（鍵＝WordPress 頁面 ID）：2026-11-03 從各頁 10/06 改版前的修訂版本取回；楊智彰（5037）原本就沒有
@@ -394,7 +389,10 @@
   }
 
   // ---------- 全部頁面 ----------
-  function buildAll(D) {
+  function buildAll(all) {
+    // 下架的老師（data/hidden-faculty.json，和漫畫版共用）：名單不列、個人頁不產生。沒帶名單就停，避免又放回去
+    if (!Array.isArray(all.hiddenFaculty)) throw new Error('缺 data/hidden-faculty.json');
+    const D = { ...all, faculty: all.faculty.filter((f) => !all.hiddenFaculty.includes(f.slug)) };
     const adm = (slug) => D.admission.find((x) => x.slug === slug);
     const stat = (slug) => D.stats.find((x) => x.slug === slug);
     const pages = [

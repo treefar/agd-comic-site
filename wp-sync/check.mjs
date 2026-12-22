@@ -20,7 +20,11 @@ D.campusMedia = JSON.parse(readFileSync(join(here, 'campus-media.json'), 'utf8')
 D.alumni = load('alumni');
 D.canDraw = JSON.parse(readFileSync(join(here, 'can-draw.json'), 'utf8'));
 
+D.hiddenFaculty = load('hidden-faculty');
 const { pages, newPages, widget } = gen.buildAll(D);
+// 下架的老師不產生頁面，後面的老師檢查只看還在的人（13b 另外檢查下架有沒有落實）
+const goneFaculty = D.faculty.filter((f) => D.hiddenFaculty.includes(f.slug));
+D.faculty = D.faculty.filter((f) => !D.hiddenFaculty.includes(f.slug));
 const fails = [];
 const ok = (c, m) => { if (!c) fails.push(m); };
 
@@ -166,19 +170,19 @@ for (const [id, t] of Object.entries(WP_TITLE)) {
   }
 }
 
-// 13b. 專任教師名單頁（25）不列首頁隱藏的老師；名單以漫畫版 HIDDEN_FROM_HOME 為準（2026-12-22）
+// 13b. 下架的老師（data/hidden-faculty.json）：名單頁不列、不產生個人頁、任何頁都不可連過去、搜尋文字也要拿掉（2026-12-22）
 {
-  const m = /const HIDDEN_FROM_HOME = (\[[^\]]*\])/.exec(readFileSync(join(here, '..', 'chapters-2.jsx'), 'utf8'));
-  ok(m, '找不到漫畫版的 HIDDEN_FROM_HOME');
-  const hidden = m ? JSON.parse(m[1]) : [];
+  ok(goneFaculty.length === D.hiddenFaculty.length, 'hidden-faculty.json 有對不到的老師');
+  const seoIds = JSON.parse(readFileSync(join(here, 'seo.json'), 'utf8')).pages.map((x) => x.id);
   const list = pages.find((x) => x.id === 25).html;
-  let shown = 0;
-  for (const f of D.faculty) {
-    const hide = hidden.includes(f.slug) || hidden.includes(f.name);
-    if (!hide) shown++;
-    ok(list.includes(`?page_id=${f.id}"`) === !hide, `專任教師名單頁的 ${f.name} 應${hide ? '隱藏' : '列出'}`);
+  for (const f of goneFaculty) {
+    ok(!list.includes(f.name), `專任教師名單頁不應列出 ${f.name}`);
+    ok(!ids.includes(f.id), `不應產生 ${f.name} 的個人頁`);
+    ok(!seoIds.includes(f.id), `seo.json 還有 ${f.name}`);
+    for (const x of [...pages, ...newPages]) ok(!x.html.includes(`page_id=${f.id}"`), `${x.label} 還連到 ${f.name} 的個人頁`);
   }
-  ok(list.includes(`共 ${shown} 位專任教師`), `專任教師名單頁的人數不是 ${shown} 位`);
+  for (const f of D.faculty) ok(list.includes(`?page_id=${f.id}"`), `專任教師名單頁缺 ${f.name}`);
+  ok(list.includes(`共 ${D.faculty.length} 位專任教師`), `專任教師名單頁的人數不是 ${D.faculty.length} 位`);
 }
 // 14. 業界派老師人數（2026-12-21 使用者裁定 10 位），要和漫畫版一致
 for (const id of [23, 7141]) ok(pages.find((x) => x.id === id).html.includes('<li>10 位業界派老師</li>'), `頁 ${id} 的業界派老師人數不是 10 位`);

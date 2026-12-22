@@ -125,6 +125,16 @@ for (const name of fs.readdirSync(ROOT)) {
   if (!["data", "images", "share", "styles.css", "student-guide.css", "faculty-portrait.css", "holiday-home.css", "student-work-draw.css", ".nojekyll"].includes(name)) continue;
   fs.cpSync(path.join(ROOT, name), path.join(DIST, name), { recursive: true });
 }
+// 4b) 下架的老師（data/hidden-faculty.json）：公開的師資資料拿掉這幾位，個人頁網址就會顯示「找不到」；正本 data/ 不動
+{
+  const hidden = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hidden-faculty.json"), "utf8"));
+  for (const f of ["data/faculty.json", "data/en/faculty.json"]) {
+    const file = path.join(DIST, f), all = JSON.parse(fs.readFileSync(file, "utf8"));
+    const kept = all.filter((x) => !hidden.includes(x.slug));
+    if (all.length - kept.length !== hidden.length) throw new Error(`${f} 應拿掉 ${hidden.length} 位，實際 ${all.length - kept.length} 位`);
+    fs.writeFileSync(file, JSON.stringify(kept, null, 2) + "\n");
+  }
+}
 // 5) 公開版資料過濾（只改 dist/ 副本，原始資料不動）：拿掉內部查證欄位與翻譯工作標記 [CHECK]
 if (!REVIEW_BUILD.includes("true")) {
   const guideFile = path.join(DIST, "data/students/guide.json");
