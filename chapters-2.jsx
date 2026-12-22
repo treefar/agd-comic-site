@@ -863,7 +863,7 @@ const JoinChapter = () => (
               </div>
               {/* 日期來源：116 學年度各聯合招生簡章與日程表（2026-12-16 核對）；這句截止前後都成立，換學年度再改 */}
               <div style={{ fontSize: 13, color: "var(--ink)", background: "var(--accent-yellow)", marginTop: 14, fontWeight: 800, maxWidth: 460, lineHeight: 1.5, padding: "6px 10px", border: "3px solid var(--ink)" }}>
-                統測報名只到 2026/12/21（一）17:00。甄選入學和登記分發都要有統測成績。
+                統測報名已在 2026/12/21（一）17:00 截止。甄選入學和登記分發都要有統測成績。
               </div>
               {/* 馬上可以做的事 */}
               <div className="join-now-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, maxWidth: 460 }}>
