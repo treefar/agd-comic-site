@@ -924,7 +924,7 @@ const JoinChapter = () => (
         <div className="comic-tier tier-1-1-1 tier-short">
           {[
             { t: "特殊選才", q: "2 名 · 外加 青儲 4", c: "", slug: "special-selection", d: "報名已在 2026/12/18 截止" },
-            { t: "登記分發", q: "3 名 · 設計 1 / 資電 1 / 商管 1 · 外加 4（設計群）", c: "yellow", slug: "joint", d: "選填志願 2027/7/27 到 7/30" },
+            { t: "登記分發", q: "3 名 · 設計 1 / 資電 1 / 商管 1 · 外加 6（設計群）", c: "yellow", slug: "joint", d: "選填志願 2027/7/27 到 7/30" },
             { t: "技優甄審", q: "外加 4 名 · 85 商設", c: "", slug: "tech-elite", d: "資格審查 2027/4/28 到 5/5" },
           ].map((o, i) => (
             <Panel key={i} clickable

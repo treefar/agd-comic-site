@@ -111,7 +111,7 @@
     const full = table(['軸線', ...sems], c.tracks.map((t) => [esc(t.name), ...t.courses.map((list) => esc((list || []).map((x) => x.name).join('、')) || '—')]), 'agdc-wide');
     return join(
       facts([`畢業 ${c.credits.total} 學分`, `必修 ${c.credits.required}`, `選修 ${c.credits.elective}`, `校外實習 ${c.credits.internshipHours} 小時`]),
-      p(`${c.yearTag}（${c.yearRange}）：畢業學分 ${c.credits.total} 學分，其中必修 ${c.credits.required} 學分、選修 ${c.credits.elective} 學分，另含校外實習 ${c.credits.internshipHours} 小時。`),
+      p(`${c.yearTag}（${c.yearRange}）：至少修滿 ${c.credits.total} 學分才能畢業，包括校必修 ${c.credits.schoolRequired}、院必修 ${c.credits.collegeRequired}、系專業必修 ${c.credits.required}、系專業選修 ${c.credits.elective} 學分。另外還要完成校外實習 ${c.credits.internshipHours} 小時、達到學校的英文能力標準，並考到至少一張專業證照。116 學年度入學生以當年度課表為準。`),
       sec('dots', '學習軸線', ul(c.tracks.map((t) => `${t.name}（${t.nameEn}）：${t.desc}`))),
       ch3('各學期課程'),
       legend,

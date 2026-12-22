@@ -1752,8 +1752,9 @@ const CurriculumDetail = () => {
 
           {/* 註腳 */}
           <div className="curriculum-foot">
-            <p><strong>學分規定：</strong>畢業總學分 {data.credits.total} 學分；系專業必修 {data.credits.required} 學分、系專業選修 {data.credits.elective} 學分（承認外院系專業課程 20 學分，不含通識學分）。</p>
+            <p><strong>學分規定：</strong>至少修滿 {data.credits.total} 學分才能畢業：校必修 {data.credits.schoolRequired}、院必修 {data.credits.collegeRequired}、系專業必修 {data.credits.required}、系專業選修 {data.credits.elective} 學分（承認外院系專業課程 20 學分，不含通識學分）。</p>
             <p><span className="mark">▲</span> 畢業專題：專題設計 I、II 均為必修，依「樹德科技大學動畫與遊戲設計系畢業專題研究展演實施辦法」辦理。<span className="mark">★</span> 校外實習 {data.credits.internshipHours} 小時為畢業條件之一。</p>
+            <p><strong>其他畢業條件：</strong>達到學校的英文能力標準，並考到至少一張專業證照。這張圖照 115 學年度課表整理，116 學年度入學生以當年度課表為準。</p>
             <p><strong>軸線使用說明：</strong>四條選修軸線為學習方向建議，非強制分流；學生可依職涯目標自由跨軸選修，建議至少深耕一條主軸以建立個人專業識別。</p>
           </div>
         </div>
