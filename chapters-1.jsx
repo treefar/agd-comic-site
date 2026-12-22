@@ -732,19 +732,19 @@ const AboutChapter = () => (
             </a>
           </Panel>
           <div className="about-stats" style={{ flex: 0.67, display: "flex", flexDirection: "column", gap: "var(--gutter)" }}>
-            <Panel clickable className="bg-halftone-red" variant="red" style={{ padding: 22, position: "relative", flex: 1, overflow: "hidden" }}
+            <Panel clickable className="bg-halftone-red" variant="red" style={{ padding: "22px 22px 36px", position: "relative", flex: 1, overflow: "hidden" }}
               onClick={() => { window.location.hash = "#faculty"; }}>
               <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 64, lineHeight: 1 }}>10</div>
               <div style={{ fontWeight: 800, fontSize: 13, marginTop: 4 }}>位業界派老師</div>
               <div style={{ position: "absolute", bottom: 8, right: 14, fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em" }}>看陣容 →</div>
             </Panel>
-            <Panel clickable variant="inkbg" style={{ padding: 22, position: "relative", flex: 1 }}
+            <Panel clickable variant="inkbg" style={{ padding: "22px 22px 36px", position: "relative", flex: 1 }}
               onClick={() => { window.location.hash = "#labs"; }}>
               <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 56, color: "var(--accent-yellow)", lineHeight: 1 }}>12</div>
               <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>間特色實驗室<br/>設計大樓 + DB + H + B1 跨樓層</div>
               <div style={{ position: "absolute", bottom: 8, right: 14, fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em", color: "var(--accent-yellow)" }}>探索 →</div>
             </Panel>
-            <Panel clickable variant="yellow" style={{ padding: 22, position: "relative", flex: 1, overflow: "hidden" }}
+            <Panel clickable variant="yellow" style={{ padding: "22px 22px 36px", position: "relative", flex: 1, overflow: "hidden" }}
               onClick={() => { window.location.hash = "#/news/2026-08-04-japan-internship-9th"; }}>
               <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
                 <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 56, lineHeight: 1 }}>9</div>
@@ -753,7 +753,7 @@ const AboutChapter = () => (
               <div style={{ fontWeight: 800, fontSize: 13, marginTop: 4 }}>日本 HC 公司<br/>國際實習合作</div>
               <div style={{ position: "absolute", bottom: 8, right: 14, fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em" }}>看故事 →</div>
             </Panel>
-            <Panel clickable className="bg-halftone-blue" style={{ padding: 22, position: "relative", flex: 1 }}
+            <Panel clickable className="bg-halftone-blue" style={{ padding: "22px 22px 36px", position: "relative", flex: 1 }}
               onClick={() => { window.location.hash = "#/stats/awards"; }}>
               <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 56, color: "var(--accent-red)", lineHeight: 1 }}>129</div>
               <div style={{ fontSize: 13, fontWeight: 800, marginTop: 4 }}>件學生競賽得獎<br/>6 學年累積</div>
