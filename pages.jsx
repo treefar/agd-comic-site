@@ -867,7 +867,7 @@ const AdmissionDetail = ({ slug }) => {
                   {a.title}
                 </div>
                 <div style={{ fontSize: 14, color: "#fff", marginTop: 10, fontWeight: 800, opacity: 0.95, lineHeight: 1.6 }}>
-                  {a.year}{a.quota ? (isPlaces(a.quota) ? <> · 名額 {a.quota}</> : <> · {a.quota}</>) : null}
+                  {a.year}{a.quota ? (isPlaces(a.quota) ? <span> · 名額 {a.quota}</span> : <span> · {a.quota}</span>) : null}
                   {a.code ? ` · ${a.code}` : ""}
                 </div>
                 {a.summary && (
@@ -901,6 +901,13 @@ const AdmissionDetail = ({ slug }) => {
               <Panel style={{ padding: 24 }}>
                 <h2 className="h-display" style={{ fontSize: 22, margin: "0 0 14px" }}>{a.slug === "scholarship" ? "領取資格" : a.slug === "visit" ? "參訪流程" : "報名資格與流程"}</h2>
                 <div id="admission-content" style={{ fontSize: 16, lineHeight: 1.85, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{a.content}</div>
+                {a.slug === "visit" && (
+                  <div data-teacher-visit="true" style={{ marginTop: 18, padding: "14px 16px", background: "var(--accent-yellow)", border: "3px solid var(--ink)", fontSize: 16, lineHeight: 1.8 }}>
+                    <h3 style={{ fontSize: 20, fontWeight: 900, margin: "0 0 6px" }}>高中職老師想帶學生來？</h3>
+                    <div>請先寫信或打電話給系助理曹雨娟（07-6158000 分機 6102），系辦會回覆能不能安排。</div>
+                    <div>聯絡時請附上：學校和科別、年級和人數、希望的日期、想看的實驗室。</div>
+                  </div>
+                )}
               </Panel>
             </div>
           )}
@@ -2490,7 +2497,7 @@ const ParentsGuide = () => {
               <strong>政府還有補助：</strong><span>就讀私立大學日間部學士班的本國學生，修業年限內每學期減免 17,500 元（一年 35,000 元）。這項減免和其他學雜費減免只能選一種，實際金額以學校繳費單為準。</span>
               {" "}<a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=GL002272" target="_blank" rel="noopener" style={PV_LINK}>看教育部規定 →</a>
             </div>
-            <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10 }}>宿舍一次住一學年。中途退宿時，退費和保證金依學校規定辦理，申請前請先看清楚。</div>
+            <div style={{ fontSize: 16, lineHeight: 1.8, marginTop: 10 }}>新生有保障床位，每年 8 月在新生入學網申請。宿舍一次住一學年，寒暑假不包括在內。中途退宿時，退費和保證金依學校規定辦理，申請前請先看清楚。</div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
               <a href="https://www.acc.stu.edu.tw/%E5%AD%B8%E8%B2%BB%E8%A8%88%E7%AE%97/%E5%AD%B8%E9%9B%9C%E8%B2%BB%E5%B0%88%E5%8D%80/" target="_blank" rel="noopener" style={{ ...PV_BTN, background: "var(--accent-yellow)" }}>看學校收費標準 →</a>
               <a href="https://life.sao.stu.edu.tw/%E5%B0%B1%E5%AD%B8%E8%B2%B8%E6%AC%BE/%E5%B0%B1%E5%AD%B8%E8%B2%B8%E6%AC%BE%E7%94%B3%E8%AB%8B%E5%85%AC%E5%91%8A/" target="_blank" rel="noopener" style={PV_BTN}>就學貸款 →</a>
