@@ -157,6 +157,8 @@
       facts(meta),
       x.summary && `<p class="agdc-lead">${esc(x.summary)}</p>`,
       prose(x.content),
+      // 帶班參訪（使用者 2026-12-22 於對話確認可以）；文字和 pages.jsx 參訪頁的老師區塊一致
+      x.slug === 'visit' && sec('yellow', '高中職老師，歡迎帶班來參訪', ul(['請寫信或打電話給系助理曹雨娟（07-6158000 分機 6102），一起排日期和參觀內容。', '聯絡時請附上：學校和科別、年級和人數、希望的日期、想看的實驗室。'])),
       x.key_notes && x.key_notes.length && sec('yellow', '重點提醒', ul(x.key_notes)),
       x.stu_focus && x.stu_focus.length && sec('dots', '準備方向', ul(x.stu_focus)),
       tl.length && sec('plain', '重要時程', table(['日期', '事項'], tl, 'agdc-timeline')),
