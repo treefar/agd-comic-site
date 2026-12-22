@@ -1623,7 +1623,6 @@ const SITE_EN_MESSAGES = {
   "核心專業必修 + 動畫／遊戲／美術／跨域 4 條軸線 · 含畢業專題與校外實習": "Required core courses plus animation, games, art and cross-disciplinary streams, including capstone projects and internships",
   "看課程地圖 →": "EXPLORE THE CURRICULUM →",
   "位業界派老師": "industry-experienced faculty",
-  "平均 15+ 年實戰": "15+ years of industry experience on average",
   "看陣容 →": "MEET THE FACULTY →",
   "間特色實驗室": "specialist labs",
   "設計大樓 + DB + H + B1 跨樓層": "Spaces across the Design Building, DB, H and B1",

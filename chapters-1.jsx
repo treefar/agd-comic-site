@@ -735,7 +735,7 @@ const AboutChapter = () => (
             <Panel clickable className="bg-halftone-red" variant="red" style={{ padding: 22, position: "relative", flex: 1, overflow: "hidden" }}
               onClick={() => { window.location.hash = "#faculty"; }}>
               <div style={{ fontFamily: "'Bowlby One',sans-serif", fontSize: 64, lineHeight: 1 }}>10</div>
-              <div style={{ fontWeight: 800, fontSize: 13, marginTop: 4 }}>位業界派老師<br/>平均 15+ 年實戰</div>
+              <div style={{ fontWeight: 800, fontSize: 13, marginTop: 4 }}>位業界派老師</div>
               <div style={{ position: "absolute", bottom: 8, right: 14, fontFamily: "'Bangers',sans-serif", fontSize: 11, letterSpacing: "0.1em" }}>看陣容 →</div>
             </Panel>
             <Panel clickable variant="inkbg" style={{ padding: 22, position: "relative", flex: 1 }}
