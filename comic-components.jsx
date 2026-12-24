@@ -443,11 +443,16 @@ const TopNav = () => {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  // 選單排在漢堡鈕前面，鍵盤打開後要把焦點帶進選單；焦點一離開頂欄就收起，才不會蓋住後面的內容
+  const byKeyboard = React.useRef(false);
   React.useEffect(() => {
     if (!open) return;
+    if (byKeyboard.current) document.querySelector(".topnav nav a")?.focus();
     const onKey = (e) => { if (e.key === "Escape") { setOpen(false); document.querySelector(".topnav .hamburger")?.focus(); } };
+    const onFocus = (e) => { if (e.target.closest && !e.target.closest(".topnav")) setOpen(false); };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
+    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("focusin", onFocus); };
   }, [open]);
   return (
     <header className={`topnav ${open ? "is-open" : ""}`} style={{ position: "sticky", top: 0 }}>
@@ -482,7 +487,7 @@ const TopNav = () => {
         aria-label={open ? "關閉選單" : "開啟選單"}
         aria-expanded={open}
         data-no-splat="true"
-        onClick={(e) => { e.stopPropagation(); setOpen(o => !o); }}
+        onClick={(e) => { e.stopPropagation(); byKeyboard.current = e.detail === 0; setOpen(o => !o); }}
       >
         <span /><span /><span />
       </button>
@@ -530,7 +535,7 @@ const ChapterNext = ({ to, num, title, hint = "READ NEXT", currentLabel }) => (
     onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
   >
     <span>{hint} →</span>
-    {currentLabel && <span style={{ opacity: 0.5 }}>{currentLabel}</span>}
+    {currentLabel && <span style={{ opacity: 0.75 }}>{currentLabel}</span>}
     <span style={{
       background: "var(--ink)", color: "var(--paper)",
       padding: "6px 14px", border: "3px solid var(--ink)",
