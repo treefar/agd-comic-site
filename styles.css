@@ -1513,6 +1513,20 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
  #root .floating-cta a[href="#/guide/start"]{display:none!important;}
 }
 
+/* 2026-12-24 手機與平板：課程地圖的字放大（最小 13px、課名 14px），表格同步加寬；只管螢幕，不影響列印 */
+@media screen and (max-width: 1100px) {
+  .curriculum-grid { min-width: 1400px; }
+  .cm-header .cm-corner, .cm-header .cm-sem .cm-year, .cm-track .cm-label .cm-name-en, .cm-track .cm-label .cm-desc, .cm-course .cm-credit { font-size: 13px; }
+  .cm-header .cm-sem .cm-term, .cm-course { font-size: 14px; }
+  .cm-track .cm-label .cm-name-en { opacity: 0.75; }
+  .cm-track .cm-label .cm-desc { opacity: 0.9; }
+  .curriculum-legend, .curriculum-foot { font-size: 14px; }
+}
+/* 2026-12-24 觸控裝置沒有鍵盤，活動大圖不顯示「Esc 關閉」提示 */
+@media (hover: none) and (pointer: coarse) {
+  .campus-keys-hint { display: none; }
+}
+
 /* 列印（2026-12-22）：老師、家長常把頁面印出來，拿掉導覽、浮動鈕與動畫 */
 @media print {
   @page { margin: 10mm; }

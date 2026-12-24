@@ -21,3 +21,17 @@ test("按返回時首頁不再跳到章節錨點", () => {
   assert.match(read("app.jsx"), /isDetail \|\| siteIsRestoring\(\)/);
   assert.match(read("pages.jsx"), /startsWith\("#\/"\) \|\| siteIsRestoring\(\)/);
 });
+
+test("手機課程地圖字級至少 13px，且只作用在螢幕", () => {
+  const css = read("styles.css"), at = css.indexOf("@media screen and (max-width: 1100px)");
+  assert.ok(at > 0);
+  const block = css.slice(at, css.indexOf("\n}", at));
+  for (const c of ["cm-year", "cm-name-en", "cm-desc", "cm-credit", "cm-term", "cm-course"]) assert.ok(block.includes("." + c), c);
+  const sizes = [...block.matchAll(/font-size: (\d+)px/g)].map(m => Number(m[1]));
+  assert.ok(sizes.length >= 3 && sizes.every(n => n >= 13));
+});
+
+test("觸控裝置不顯示活動大圖的鍵盤提示", () => {
+  assert.match(read("styles.css"), /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.campus-keys-hint \{ display: none; \}/);
+  assert.match(read("pages.jsx"), /className="campus-keys-hint"/);
+});
