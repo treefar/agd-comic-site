@@ -2329,7 +2329,7 @@ const WorksWall = () => {
   if (!works || !videos || !news) return <Loading />;
   const all = buildWall(works, videos, news);
   const list = cat === "全部" ? all : all.filter((it) => it.cats.includes(cat));
-  const tagColor = { "動畫": "var(--accent-red)", "遊戲": "var(--accent-blue)", "美術插畫": "#ec4899", "其他": "var(--ink)" };
+  const tagColor = { "動畫": "var(--accent-red)", "遊戲": "var(--accent-blue)", "美術插畫": "#be185d", "其他": "var(--ink)" };
   return (
     <section className="chapter">
       <div className="container">

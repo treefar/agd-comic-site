@@ -1615,3 +1615,18 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
 .internship-docs a { display: flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ink); font-size: 16px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
 .internship-docs small { display: block; font-size: 13px; line-height: 1.6; }
 .sg-card .internship-docs { margin: 18px 24px; }
+
+/* 2026-12-24 走查修正：手機與平板可點高度、實驗室大地圖、淡字對比 */
+@media screen and (max-width: 1180px) {
+  #root .brand, #root .swd-motion, #root .lab-foot a, #root .foot .grid a, #root #alumni a, #root .routes-table tbody th a { min-height: 44px; }
+  #root .pv-grid--cards .panel a, #root .chapter > .container > div > a, #root #works.chapter > .container > div > a, #root .chapter > .container > div > button,
+  #root .print-plain .panel div > a, #root .print-plain .panel > a, #root .panel a[href^="mailto:"], #root .panel a[href^="tel:"] { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}
+/* 第六話大地圖設計是 1:2；右欄長字（英日文、平板寬度）曾把左邊大地圖擠到寬度 0 */
+@media screen and (min-width: 761px) {
+  #labs .tier-1-2 > *, #labs .tier-1-2 .panel { min-width: 0; }
+  #labs .tier-1-2 > div:last-child { flex: 2 1 0; }
+  #labs .lab-map-tag { max-width: calc(100% - 16px); }
+}
+.chapter-header .sub { opacity: 0.75; }
+.curriculum-legend .lg-mark, .curriculum-flow .arrow, .curriculum-flow strong, .curriculum-foot .mark { color: #a81c2b; }
