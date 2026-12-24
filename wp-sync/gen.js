@@ -15,7 +15,7 @@
   // w：限制顯示寬度（老師照片原圖 1024px，不限會佔滿整個畫面）
   const img = (src, alt, w) => (src ? `<p><img src="${esc(src)}" alt="${esc(alt)}"${w ? ` width="${w}"` : ''} /></p>` : '');
   const comic = (hash, text) => a(SITE + hash, text || '到動遊系首頁看完整內容');
-  const src = (hash) => `<p class="agdc-src">資料來源：${comic(hash, '動遊系首頁')}（更新日期 ${UPDATED}）</p>`;
+  const src = (hash, date) => `<p class="agdc-src">資料來源：${comic(hash, '動遊系首頁')}（更新日期 ${date || UPDATED}）</p>`;
 
   // ---------- 漫畫版型（2026-11-03）：class 一律 agdc- 開頭，樣式在 wp-skin/comic-skin.css 第 13 節 ----------
   // WordPress 子站管理員存檔會保留 class、data-*、role、details（2026-11-03 草稿頁實測）
@@ -298,15 +298,23 @@
   }
 
   // ---------- 統計類 ----------
-  function statsPage(s, hash) {
+  // 校外實習文件（2026-12-24）：檔案限學校帳號開啟，頁面只放連結
+  function internshipDocs(d) {
+    const items = d.items.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>：${esc(x.note)}</li>`);
+    return sec('yellow', d.title, `${p(d.lead)}\n<ul>\n${items.join('\n')}\n</ul>`);
+  }
+
+  // extra：放在章節頭前面的區塊；date：這一頁自己的更新日期
+  function statsPage(s, hash, extra, date) {
     return join(
+      extra,
       ch2(s.title),
       s.subtitle && `<p class="agdc-lead">${esc(s.subtitle)}</p>`,
       s.summary && p(s.summary),
       s.highlights && facts(s.highlights.map((h) => `${h.year}：${h.count}`)),
       (s.groups || []).map((g, i) => sec(i === 0 ? 'yellow' : 'plain', g.year, ul(g.items))).join('\n\n'),
       s.note && p(s.note),
-      src(hash)
+      src(hash, date)
     );
   }
 
@@ -416,7 +424,7 @@
       { id: 1627, label: '特色實驗室', html: labsList(D) },
       ...D.labs.filter((l) => LAB_PAGE[l.code]).map((l) => ({ id: LAB_PAGE[l.code], label: `實驗室：${l.code}`, html: labPage(l) })),
       { id: 791, label: '榮譽事蹟', html: statsPage(stat('honors'), '#/stats/honors') },
-      { id: 4238, label: '實習資訊', html: statsPage(stat('international'), '#/stats/international') },
+      { id: 4238, label: '實習資訊', html: statsPage(stat('international'), '#/stats/international', internshipDocs(D.internshipDocs), D.internshipDocs.updated) },
       ...(D.campus && D.campusMedia ? [{ id: CAMPUS_PAGE, label: '校園花絮', html: campusPage(D) }] : []),
     ];
     const newPages = D.canDraw && D.alumni ? [

@@ -1184,6 +1184,27 @@ const AdmissionDetail = ({ slug }) => {
   );
 };
 
+// 校外實習文件（2026-12-24）：三份檔案都要登入學校帳號才能開，頁面只放連結、不抄內容。
+// 連結正本在 data/internship-docs.json，WordPress 版「實習資訊」頁（wp-sync/gen.js）也讀同一份。
+const InternshipDocs = () => {
+  const docs = useDataset("internship-docs");
+  if (!docs || !docs.items) return null;
+  return (
+    <aside className="internship-docs" aria-label={docs.title}>
+      <h3>{docs.title}</h3>
+      <p>{docs.lead}</p>
+      <ul>
+        {docs.items.map((d) => (
+          <li key={d.id}>
+            <a href={d.url} target="_blank" rel="noopener noreferrer"><span>{d.title}</span> ↗</a>
+            <small>{d.note}</small>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+};
+
 // =========================================================
 // STATS detail — 歷屆得獎 / 業界合作 / 就業表現 等大型統計頁
 // =========================================================
@@ -1231,6 +1252,8 @@ const StatsDetail = ({ slug }) => {
               ))}
             </Panel>
           </div>
+
+          {slug === "international" && <InternshipDocs />}
 
           {/* 分組清單 */}
           {s.groups && s.groups.map((g, gi) => (

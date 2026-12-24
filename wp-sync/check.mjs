@@ -18,6 +18,7 @@ D.campus = load('campus');
 D.campusMedia = JSON.parse(readFileSync(join(here, 'campus-media.json'), 'utf8'));
 
 D.alumni = load('alumni');
+D.internshipDocs = load('internship-docs');
 D.canDraw = JSON.parse(readFileSync(join(here, 'can-draw.json'), 'utf8'));
 
 D.hiddenFaculty = load('hidden-faculty');
@@ -209,6 +210,14 @@ ok(/num: "10", unit: "位", label: "業界派老師"/.test(readFileSync(join(her
   const to = JSON.parse(readFileSync(join(here, 'prep-page.json'), 'utf8')).replace.map((x) => x.to).join('');
   for (const t of ['備審資料 60%、專題實作 35%、統測 5%', '書面審查占 100%']) ok(adm.includes(t) && to.includes(t), `備審頁與招生資料不符：${t}`);
   ok(to.includes('沒有面試') && !to.replace(/沒有面試|「設計群面試」/g, '').includes('面試'), '備審頁不應再教面試');
+}
+
+// 16. 實習資訊頁（4238）要有三份校外實習文件，並註明需登入學校帳號
+{
+  const h = pages.find((x) => x.id === 4238).html;
+  ok(D.internshipDocs.items.length === 3, '校外實習文件不是 3 份');
+  for (const x of D.internshipDocs.items) ok(h.includes(`href="${gen.esc(x.url)}"`) && h.includes(gen.esc(x.title)), `實習資訊頁缺 ${x.title}`);
+  ok(h.includes('需登入學校帳號'), '實習資訊頁沒註明需登入學校帳號');
 }
 
 // 預覽頁

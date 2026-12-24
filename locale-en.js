@@ -3010,7 +3010,7 @@ const SITE_EN_MESSAGES = {
   "不是最後核定。附件說明系統每學期初審，預定畢業當學期成績揭曉後，教務處再人工複審；校系門檻與離校程序也須完成。公告目前資料至114-1，別當成本學期即時結果。": "No. The guide describes a system preliminary audit each semester and a manual review after grades are released in the intended graduation semester. University and departmental requirements and clearance still apply. The current announcement covers data through 114-1, not live results this semester.",
   "先向系辦確認入學年、班別與適用文件，再到校務資訊系統的「學務資訊→校外實習（實習紀錄輸入）」申請。公司不在名單時，先請系辦協助評估與新增。": "Confirm your entry year, programme and applicable documents with the department office. Then apply through the student portal: Student Affairs → Off-campus Internship (Internship Record Entry). If the company is not listed, ask the office about evaluation and registration first.",
   "合約經指導老師同意後再列印，並請承辦確認雙方用印、個別實習計畫與投保證明。系上和機構確認報到日期後再開始，不自行把公司口頭錄取當作程序完成。": "Print the agreement after your supervisor approves it. Ask the coordinator to check both parties’ seals, your individual internship plan and insurance certificate. Start on the date confirmed by the department and host; a verbal job offer does not complete the school procedure.",
-  "系網仍列107年修訂手冊，本屆適用尚待確認。自找公司、打工認列或中止實習，先問系辦；校級113年辦法不能取代本系細則。": "The department still lists a handbook revised in ROC 107 (2018); its applicability to your cohort is unconfirmed. Ask the department before arranging your own host, seeking work-hour credit or stopping an internship. The university’s ROC 113 (2024) rules do not replace departmental requirements.",
+  "申請前先看上方的實習手冊與實習 QA。自找公司、打工認列或中止實習，先問系辦；校級113年辦法不能取代本系細則。": "Read the internship handbook and Q&A above before applying. Ask the department before arranging your own host, seeking work-hour credit or stopping an internship. The university rules of ROC 113 (2024) do not replace department rules.",
   "開始前先辦合約與保險；結束後仍要依系上期限交成果報告、自評，並完成老師與機構評量。": "Complete the agreement and insurance before starting. Afterward, submit your report and self-assessment by the department’s deadline and complete the supervisor and host evaluations.",
   "錄取後核對契約中的機構、期間、補助與自付費，再確認醫療、意外保險及合法實習簽證。出發前問清楚行前說明與緊急聯絡；實習期間維持學籍，結束後依計畫完成返校報到及成果交件。": "After acceptance, check the host, dates, grant and personal costs in your agreement, along with medical and accident insurance and a visa that permits the internship. Confirm pre-departure guidance and emergency contacts. Remain enrolled during the internship and report back to the university and submit the required outcomes afterward, as specified by the project.",
   "本次尚未取得本系115當期甄選與個人補助契約。校內學海要點或歷屆成果不能代替招募；名額、語言、費用及返校期限以當期正式文件為準。": "This review has not obtained the department’s current ROC 115 (2026) recruitment notice or individual grant agreement. University programme rules and past achievements do not establish an open call. Check the current documents for places, language requirements, costs and return deadlines.",
@@ -3090,5 +3090,13 @@ const SITE_EN_MESSAGES = {
   "本次UCAN公開入口顯示錯誤，未確認登入後能否使用；校內履歷諮詢的當期預約表尚未找到，請洽職發中心。": "The public UCAN entry showed an error during this check; functionality after sign-in was not verified. A current university résumé consultation booking form was not found. Ask the career center for assistance.",
   "官方公開使用說明已核對；本次公開入口顯示錯誤，未測登入後功能。": "The official public instructions were checked. The public entry showed an error in this check; signed-in functions were not tested.",
   "職涯探索、找工作和證照，問同一個分機嗎？": "Do career exploration, job vacancies and certificate awards use the same extension?",
-  "職發中心依業務分工：職涯探索／UCAN與講座1713；就業職缺與證照獎助1712；校外實習／學海1711。先說明要辦什麼事，再找對應窗口。": "The career center assigns separate duties: career exploration, UCAN and talks: 1713; job vacancies and certificate awards: 1712; off-campus internships and the 學海 programs: 1711. Explain what you need and contact the relevant desk."
+  "職發中心依業務分工：職涯探索／UCAN與講座1713；就業職缺與證照獎助1712；校外實習／學海1711。先說明要辦什麼事，再找對應窗口。": "The career center assigns separate duties: career exploration, UCAN and talks: 1713; job vacancies and certificate awards: 1712; off-campus internships and the 學海 programs: 1711. Explain what you need and contact the relevant desk.",
+  "校外實習文件": "Internship documents",
+  "檔案放在 Google 雲端，需登入學校帳號才能開啟。": "Files are on Google Drive. Sign in with your university account to open them.",
+  "實習 QA": "Internship Q&A (Chinese)",
+  "實習手冊": "Internship handbook (Chinese)",
+  "實習心得範本": "Internship report template (Chinese)",
+  "申請流程、保險與常見問題（115 年 11 月更新）": "Application steps, insurance and common questions (updated November 2026)",
+  "學生校外實務實習手冊（2024 年版）": "Student off-campus internship handbook (2024 edition)",
+  "實習結束後寫心得報告用（Word 檔）": "For the report you write after the internship (Word file)"
 };
