@@ -308,7 +308,7 @@ const SITE_EN_MESSAGES = {
   "用糖霜畫出門窗的薑餅屋": "A gingerbread house with doors and windows drawn in icing",
   "用糖果裝飾的薑餅屋與庭院": "A gingerbread house and garden decorated with sweets",
   "撒滿彩色糖粒的薑餅屋": "A gingerbread house covered in colourful sprinkles",
-  "小熊軟糖裝飾的薑餅屋": "A gingerbread house decorated with gummy bears",
+  "星星糖和棉花糖裝飾的薑餅屋": "A gingerbread house decorated with star candies and marshmallows",
   "日本師生來系參訪": "Visitors from Japan Tour the Department",
   "日本台灣留學支援中心帶領日本師生來訪，走進設計大樓六樓，參觀虛擬攝影棚等教學空間，由本系日籍同學協助翻譯。": "Students and teachers from Japan visited through a Taiwan study-abroad support centre. They toured the virtual studio and other teaching spaces on the sixth floor of the Design Building, with a Japanese student from our department helping to interpret.",
   "日本師生在系所門口大合照": "Group photo with the visitors from Japan at the department entrance",

@@ -44,3 +44,11 @@ test("電腦版課程地圖字級至少 13px，且只作用在螢幕", () => {
   const sizes = [...block.matchAll(/font-size: (\d+)px/g)].map(m => Number(m[1]));
   assert.ok(sizes.length >= 2 && sizes.every(n => n >= 13));
 });
+
+test("課程地圖列印時深色列改白底，不會黑字黑底", () => {
+  const css = read("styles.css"), at = css.indexOf(".curriculum-grid * { color: #000 !important");
+  assert.ok(at > 0);
+  const rule = css.slice(at, css.indexOf("\n}", at)).match(/([^{}]*)\{ background: #fff !important; text-shadow/);
+  assert.ok(rule);
+  for (const c of [".cm-header", ".cm-track.t-core", ".cm-track.t-core .cm-label", ".cm-track.t-core .cm-course"]) assert.ok(rule[1].includes(c), c);
+});

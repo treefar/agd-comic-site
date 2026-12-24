@@ -1593,6 +1593,9 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
   body::before, .print-plain .h-jojo::before { display: none !important; }
   body { background: #fff !important; }
   .curriculum-grid * { color: #000 !important; opacity: 1 !important; }
+  /* 2026-12-24 勾選「背景圖形」列印時，深色列改白底，避免黑字黑底 */
+  .cm-header, .cm-track.t-core, .cm-track.t-core .cm-label, .cm-track.t-core .cm-cell, .cm-track.t-core .cm-course { background: #fff !important; text-shadow: none !important; }
+  .cm-header { border-bottom: 3px solid #000; }
   .print-plain .h-jojo { filter: none !important; transform: none !important; }
   body.print-routes > *:not(#print-sheet) { display: none !important; }
   body.print-routes #print-sheet { display: block; color: #000; }
