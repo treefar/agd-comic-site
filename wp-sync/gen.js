@@ -328,7 +328,9 @@
       const key = path.replace(/^images\/campus\//, '');
       const f = M.files[key];
       if (!f) throw new Error('campus-media.json 缺照片：' + key);
-      const name = M.base + key.replace('/', '-');
+      // 媒體庫網址帶上傳月份：11 月那批用 base，之後的活動寫在 bases（活動代號對應網址開頭）
+      const base = (M.bases && M.bases[key.split('/')[0]]) || M.base;
+      const name = base + key.replace('/', '-');
       return { full: name, thumb: name.replace(/\.jpg$/, f.thumb + '.jpg') };
     };
     const events = [...D.campus.events].sort((x, y) => y.date.localeCompare(x.date));
