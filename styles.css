@@ -1522,6 +1522,24 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
   .cm-track .cm-label .cm-desc { opacity: 0.9; }
   .curriculum-legend, .curriculum-foot { font-size: 14px; }
 }
+/* 2026-12-24 電腦版課程地圖：最小 13px，左右留白縮小讓課名少斷行，八個學期等寬對齊。只管螢幕，不影響列印 */
+@media screen and (min-width: 1101px) {
+  .cm-header, .cm-track { grid-template-columns: 180px repeat(8, minmax(0, 1fr)); }
+  .cm-course { padding: 6px 4px 6px 6px; overflow-wrap: break-word; }
+  .cm-header .cm-corner, .cm-header .cm-sem .cm-year, .cm-track .cm-label .cm-name-en, .cm-track .cm-label .cm-desc, .cm-course, .cm-course .cm-credit { font-size: 13px; }
+  .cm-header .cm-sem .cm-term, .curriculum-legend, .curriculum-foot { font-size: 14px; }
+  .cm-track .cm-label .cm-name-en { opacity: 0.75; }
+  .cm-track .cm-label .cm-desc { opacity: 0.9; }
+}
+@media screen and (min-width: 1101px) and (max-width: 1359px) {
+  .cm-header, .cm-track { grid-template-columns: 152px repeat(8, minmax(0, 1fr)); }
+}
+/* 較窄的電腦放不下八個學期：和平板一樣左右滑 */
+@media screen and (min-width: 1101px) and (max-width: 1279px) {
+  .curriculum-scroll { overflow-x: auto; border: 3px solid var(--ink); }
+  .curriculum-grid { min-width: 1232px; border: none; }
+  .curriculum-hint { display: block; margin: 10px 0 6px; font-size: 14px; font-weight: 900; text-align: center; }
+}
 /* 2026-12-24 觸控裝置沒有鍵盤，活動大圖不顯示「Esc 關閉」提示 */
 @media (hover: none) and (pointer: coarse) {
   .campus-keys-hint { display: none; }
