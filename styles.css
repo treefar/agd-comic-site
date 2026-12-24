@@ -1478,6 +1478,9 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
  #root #alumni a{display:inline-flex;align-items:center;gap:4px;min-height:40px;}
  #root .swd-motion{min-height:40px;font-size:13px;}
  #root .swd-motion input{width:22px;height:22px;}
+ /* 2026-12-24 勾選框加高到 40px 後會壓到組員名單：作品名那一行跟著加高，右邊留出勾選框的寬度 */
+ #hero .hero-draw-enabled .swd-console .swd-motion{top:3px;}
+ #hero .hero-draw-enabled .swd-console .swd-meta h3{display:flex;align-items:center;min-height:34px;padding-right:110px;}
  #root .lab-foot{flex-wrap:wrap;gap:8px;}
  #root .lab-foot>span{white-space:nowrap;}
  #root .lab-foot a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px!important;font-size:14px;white-space:nowrap;}

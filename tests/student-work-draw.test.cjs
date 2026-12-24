@@ -41,3 +41,5 @@ test('optional tagline placement is valid and only applies with the title on the
  assert.equal(data.find(w=>w.id==='showcase-02').focus.tagline,'right');
  const jsx=fs.readFileSync(path.join(root,'student-work-draw.jsx'),'utf8');assert.match(jsx,/focus\.tagline === 'right' && plan\.side === 'left'/);assert.match(jsx,/tier\.removeAttribute\('data-tagline'\)/);
  assert.match(fs.readFileSync(path.join(root,'student-work-draw.css'),'utf8'),/\[data-copy-side='left'\]\[data-tagline='right'\] \.hero-original-copy>div:nth-child\(3\)\{position:absolute/);});
+test('mobile static-mode checkbox keeps its tap height without covering the credits row',()=>{const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');const num=(re)=>{const m=css.match(re);assert.ok(m,String(re));return Number(m[1]);};
+ const tap=num(/#root \.swd-motion\{min-height:(\d+)px/),top=num(/\.swd-console \.swd-motion\{top:(\d+)px/),row=num(/\.swd-console \.swd-meta h3\{[^}]*min-height:(\d+)px/);assert.ok(tap>=40);assert.ok(top+tap<=10+row,'checkbox must end inside the title row (console padding is 10px)');});
