@@ -65,6 +65,12 @@ WordPress 版 https://www.dgd.stu.edu.tw/ 的 37 個舊頁面，內容由 `wp-sy
 - 特殊選才、甄選入學等說明含 116 學年度日期與名額，換學年度時要一起更新 `seo.json`。`prep-page.json`（備審頁 2096 改過的段落）和首頁統測、特殊選才日期也要一起更新。
 - 首頁文字區（HFCM 片段 #6）的標題是 `h2.agd-t`，不要改回 h1，頁面標題已經有一個 h1。系徽替代文字由片段 #15 補。
 
+### 2026-12-24 實習文件與兩本活動相簿（使用者登入後寫入 2 頁）
+
+- 寫入 4238 實習資訊（最前面加「校外實習文件」三個連結，資料在 `data/internship-docs.json`）與 8155 校園花絮（薑餅屋活動、日本師生來系參訪）。寫入前比對線上內容，只差更新日期；舊版在 WordPress 修訂版本。
+- 新照片是媒體 8262 到 8279。12 月上傳的網址是 `/2026/12/`，寫在 `campus-media.json` 的 `bases`；頁尾更新日期用同檔的 `updated`，每次加活動要一起改。
+- 把產出送進後台分頁的做法：在分頁加一個檔案輸入框，用 Chrome 工具的檔案上傳帶入照片與內容 JSON，再用 REST 寫入。
+
 ## 同步流程
 
 1. `node wp-sync/check.mjs`、`node wp-skin/check.mjs` 都要 PASS；`node wp-skin/build.mjs` 產出 `wp-skin/dist/`。

@@ -363,7 +363,7 @@
     return join(
       p('學生活動、系學會剪影，記錄動遊系上課以外的日常。點照片可以看大圖。'),
       ...sections,
-      src('#/campus/all')
+      src('#/campus/all', M.updated)
     );
   }
 
