@@ -1627,6 +1627,8 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
   #labs .tier-1-2 > *, #labs .tier-1-2 .panel { min-width: 0; }
   #labs .tier-1-2 > div:last-child { flex: 2 1 0; }
   #labs .lab-map-tag { max-width: calc(100% - 16px); }
+  #labs .lab-photo:last-child .lab-map-tag { top: 8px; bottom: auto; }
+  #labs .tier-1-2 > .panel:first-child .sfx:lang(ja) { font-size: 38px !important; }
 }
 /* 這個寬度大地圖比較窄，英日文的音效大字會蓋住右下角的探索按鈕，跟手機版一樣不放 */
 @media screen and (min-width: 761px) and (max-width: 1319px) {

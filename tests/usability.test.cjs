@@ -18,6 +18,12 @@ test("平板寬度的實驗室大地圖不放音效大字，免得蓋住探索�
   assert.ok(b.includes("#labs .tier-1-2 > .panel:first-child .sfx { display: none; }"));
 });
 
+test("大地圖第 4 間教室的名字放在照片上緣，不被探索按鈕壓住", () => {
+  const css = read("styles.css"), tail = css.slice(css.indexOf(MARK));
+  assert.ok(block(tail, "@media screen and (min-width: 761px)").includes("#labs .lab-photo:last-child .lab-map-tag { top: 8px; bottom: auto; }"));
+  assert.ok(block(tail, "@media screen and (min-width: 761px)").includes("#labs .tier-1-2 > .panel:first-child .sfx:lang(ja) { font-size: 38px !important; }"), "日文音效字較長，要縮小才不碰到按鈕");
+});
+
 test("手機與平板的主要連結與按鈕至少 44px 高", () => {
   const css = read("styles.css"), tail = css.slice(css.indexOf(MARK));
   const b = block(tail, "@media screen and (max-width: 1180px)");
