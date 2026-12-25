@@ -117,3 +117,7 @@
 /tests/student-work-draw.test.cjs -text
 /holiday-lab/reports/full-frame-posters-20261024/** -text
 /holiday-lab/reports/poster-corner-20261024/** -text
+
+# campus 資料固定用 LF 換行，tests/campus.test.cjs 會檢查；沒寫的話 Windows 抓下來會變 CRLF。
+/data/campus.json text eol=lf
+/data/en/campus.json text eol=lf
