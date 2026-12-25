@@ -1628,5 +1628,9 @@ html[lang='ja'] .h-jojo{font-family:'Bowlby One','Bangers','Yu Gothic','Hiragino
   #labs .tier-1-2 > div:last-child { flex: 2 1 0; }
   #labs .lab-map-tag { max-width: calc(100% - 16px); }
 }
+/* 這個寬度大地圖比較窄，英日文的音效大字會蓋住右下角的探索按鈕，跟手機版一樣不放 */
+@media screen and (min-width: 761px) and (max-width: 1319px) {
+  #labs .tier-1-2 > .panel:first-child .sfx { display: none; }
+}
 .chapter-header .sub { opacity: 0.75; }
 .curriculum-legend .lg-mark, .curriculum-flow .arrow, .curriculum-flow strong, .curriculum-foot .mark { color: #a81c2b; }

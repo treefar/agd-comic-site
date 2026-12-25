@@ -12,6 +12,12 @@ test("平板與電腦的實驗室大地圖維持 1:2，不會被長字擠到消�
   assert.match(b, /#labs \.tier-1-2 > div:last-child \{ flex: 2 1 0; \}/);
 });
 
+test("平板寬度的實驗室大地圖不放音效大字，免得蓋住探索按鈕", () => {
+  const css = read("styles.css"), tail = css.slice(css.indexOf(MARK));
+  const b = block(tail, "@media screen and (min-width: 761px) and (max-width: 1319px)");
+  assert.ok(b.includes("#labs .tier-1-2 > .panel:first-child .sfx { display: none; }"));
+});
+
 test("手機與平板的主要連結與按鈕至少 44px 高", () => {
   const css = read("styles.css"), tail = css.slice(css.indexOf(MARK));
   const b = block(tail, "@media screen and (max-width: 1180px)");
